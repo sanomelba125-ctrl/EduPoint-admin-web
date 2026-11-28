@@ -203,55 +203,63 @@ onMounted(() => {
 <template>
   <div class="point-record-page">
     <!-- 统计指标面板 -->
-    <div class="metrics-grid">
-      <div class="metric-card">
-        <div class="metric-info">
-          <span class="metric-title">活动打卡发放 (EARN)</span>
-          <div class="metric-number success">
-            +{{ metrics.totalEarnedPoints }} <span class="metric-unit">积分</span>
+    <el-row :gutter="16" class="metrics-row">
+      <el-col :xs="24" :sm="12" :md="6">
+        <div class="metric-card">
+          <div class="metric-info">
+            <span class="metric-title">活动打卡发放 (EARN)</span>
+            <div class="metric-number success">
+              +{{ metrics.totalEarnedPoints }} <span class="metric-unit">积分</span>
+            </div>
+          </div>
+          <div class="metric-icon-box success">
+            <el-icon><Coin /></el-icon>
           </div>
         </div>
-        <div class="metric-icon-box success">
-          <el-icon><Coin /></el-icon>
-        </div>
-      </div>
+      </el-col>
 
-      <div class="metric-card">
-        <div class="metric-info">
-          <span class="metric-title">商城兑换消耗 (EXCHANGE)</span>
-          <div class="metric-number danger">
-            -{{ metrics.totalSpentPoints }} <span class="metric-unit">积分</span>
+      <el-col :xs="24" :sm="12" :md="6">
+        <div class="metric-card">
+          <div class="metric-info">
+            <span class="metric-title">商城兑换消耗 (EXCHANGE)</span>
+            <div class="metric-number danger">
+              -{{ metrics.totalSpentPoints }} <span class="metric-unit">积分</span>
+            </div>
+          </div>
+          <div class="metric-icon-box danger">
+            <el-icon><ShoppingCart /></el-icon>
           </div>
         </div>
-        <div class="metric-icon-box danger">
-          <el-icon><ShoppingCart /></el-icon>
-        </div>
-      </div>
+      </el-col>
 
-      <div class="metric-card">
-        <div class="metric-info">
-          <span class="metric-title">退单返还积分 (REFUND)</span>
-          <div class="metric-number primary">
-            +{{ metrics.totalRefundedPoints }} <span class="metric-unit">积分</span>
+      <el-col :xs="24" :sm="12" :md="6">
+        <div class="metric-card">
+          <div class="metric-info">
+            <span class="metric-title">退单返还积分 (REFUND)</span>
+            <div class="metric-number primary">
+              +{{ metrics.totalRefundedPoints }} <span class="metric-unit">积分</span>
+            </div>
+          </div>
+          <div class="metric-icon-box primary">
+            <el-icon><RefreshRight /></el-icon>
           </div>
         </div>
-        <div class="metric-icon-box primary">
-          <el-icon><RefreshRight /></el-icon>
-        </div>
-      </div>
+      </el-col>
 
-      <div class="metric-card">
-        <div class="metric-info">
-          <span class="metric-title">人工特殊调账笔数</span>
-          <div class="metric-number">
-            {{ metrics.adjustCount }} <span class="metric-unit">笔</span>
+      <el-col :xs="24" :sm="12" :md="6">
+        <div class="metric-card">
+          <div class="metric-info">
+            <span class="metric-title">人工特殊调账笔数</span>
+            <div class="metric-number">
+              {{ metrics.adjustCount }} <span class="metric-unit">笔</span>
+            </div>
+          </div>
+          <div class="metric-icon-box info">
+            <el-icon><Tickets /></el-icon>
           </div>
         </div>
-        <div class="metric-icon-box info">
-          <el-icon><Tickets /></el-icon>
-        </div>
-      </div>
-    </div>
+      </el-col>
+    </el-row>
 
     <!-- 筛选面板 -->
     <el-card shadow="never" class="filter-card">
@@ -416,8 +424,8 @@ onMounted(() => {
 
         <el-form-item label="调账方向" required>
           <el-radio-group v-model="adjustForm.direction">
-            <el-radio-button label="PLUS">增加积分 (+)</el-radio-button>
-            <el-radio-button label="MINUS">扣减积分 (-)</el-radio-button>
+            <el-radio-button value="PLUS">增加积分 (+)</el-radio-button>
+            <el-radio-button value="MINUS">扣减积分 (-)</el-radio-button>
           </el-radio-group>
         </el-form-item>
 
@@ -491,10 +499,8 @@ onMounted(() => {
   gap: 16px;
 }
 
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+.metrics-row {
+  row-gap: 16px;
 }
 
 .metric-card {
@@ -502,6 +508,8 @@ onMounted(() => {
   border-radius: 8px;
   border: 1px solid var(--el-border-color-lighter);
   padding: 16px 20px;
+  height: 100%;
+  box-sizing: border-box;
   display: flex;
   justify-content: space-between;
   align-items: center;

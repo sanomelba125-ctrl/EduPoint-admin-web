@@ -40,7 +40,9 @@ const {
   queryParams,
   load: fetchStudentList,
   handleSearch,
-  handleReset
+  handleReset,
+  handleCurrentChange,
+  handleSizeChange
 } = usePageList<Omit<StudentQuery, 'page' | 'size'>, StudentVO>({
   initialFilters: {
     keyword: '',
@@ -378,7 +380,7 @@ onMounted(() => {
               active-text="正常"
               inactive-text="冻结"
               inline-prompt
-              @change="(val) => handleToggleStatus(row, val as boolean)"
+              @change="(val: string | number | boolean) => handleToggleStatus(row, Boolean(val))"
             />
           </template>
         </el-table-column>
@@ -414,8 +416,8 @@ onMounted(() => {
           :page-sizes="[10, 20, 50]"
           :total="total"
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="fetchStudentList"
-          @current-change="fetchStudentList"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
         />
       </div>
     </el-card>

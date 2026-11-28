@@ -405,7 +405,7 @@ const handleDelete = async (row: GiftVO) => {
             controls-position="right"
           />
           <div v-if="isEdit" style="font-size: 12px; color: var(--app-text-3); margin-top: 4px; line-height: 1.4;">
-            可用库存由前台兑换实时扣减、退单自动回退。需要追加库存请用列表里的「补货」按钮，编辑基础信息不会变更库存。
+            可用库存由前台兑换实时扣减、退单自动回退。需要追加库存请用列表里的「改库存」按钮，编辑基础信息不会变更库存。
           </div>
         </el-form-item>
 
@@ -424,8 +424,8 @@ const handleDelete = async (row: GiftVO) => {
 
         <el-form-item label="初始货架状态" prop="status">
           <el-radio-group v-model="formData.status">
-            <el-radio :label="1">立即上架在售</el-radio>
-            <el-radio :label="0">暂存为下架状态</el-radio>
+            <el-radio :value="1">立即上架在售</el-radio>
+            <el-radio :value="0">暂存为下架状态</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>

@@ -38,7 +38,9 @@ const {
   queryParams,
   load: fetchUserList,
   handleSearch,
-  handleReset
+  handleReset,
+  handleCurrentChange,
+  handleSizeChange
 } = usePageList<Omit<SysUserQuery, 'page' | 'size'>, SysUserVO>({
   initialFilters: {
     keyword: '',
@@ -371,7 +373,7 @@ const handleDelete = (row: SysUserVO) => {
                   active-text="启用"
                   inactive-text="禁用"
                   inline-prompt
-                  @change="(val) => handleToggleStatus(row, val as boolean)"
+                  @change="(val: string | number | boolean) => handleToggleStatus(row, Boolean(val))"
                 />
               </span>
             </el-tooltip>
@@ -439,8 +441,8 @@ const handleDelete = (row: SysUserVO) => {
           :page-sizes="[10, 20, 50]"
           :total="total"
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="fetchUserList"
-          @current-change="fetchUserList"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
         />
       </div>
     </el-card>

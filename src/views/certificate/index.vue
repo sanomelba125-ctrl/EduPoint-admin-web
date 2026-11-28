@@ -242,8 +242,8 @@
           :page-sizes="[10, 20, 50]"
           :total="total"
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="fetchData"
-          @current-change="fetchData"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
         />
       </div>
     </el-card>
@@ -570,7 +570,7 @@ const verifyResult = ref<CertificateVerifyResult | null>(null)
 const fetchData = async () => {
   loading.value = true
   try {
-    const res: any = await getCertificateListApi(queryParams)
+    const res = await getCertificateListApi(queryParams)
     certificateList.value = res.records || []
     total.value = res.total || 0
   } catch (error: any) {
@@ -583,6 +583,17 @@ const fetchData = async () => {
 // 搜索与重置
 const handleSearch = () => {
   queryParams.page = 1
+  fetchData()
+}
+
+const handleSizeChange = (size: number) => {
+  queryParams.size = size
+  queryParams.page = 1
+  fetchData()
+}
+
+const handleCurrentChange = (page: number) => {
+  queryParams.page = page
   fetchData()
 }
 

@@ -264,7 +264,7 @@ const goToAiSimulator = () => {
               <el-icon :size="24"><CircleCheck /></el-icon>
             </div>
             <div class="stat-info">
-              <div class="stat-title">已启用应答规则</div>
+              <div class="stat-title">当页启用规则</div>
               <div class="stat-value text-green">{{ activeCount }} 条</div>
             </div>
           </div>
