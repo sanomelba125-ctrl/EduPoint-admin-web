@@ -1,4 +1,5 @@
-import request from '@/utils/request'
+import { http } from '@/utils/request'
+import type { PageResult } from './types'
 
 export interface CertificateItem {
   id: number
@@ -135,8 +136,10 @@ const mockCertificates: CertificateItem[] = [
 /**
  * 8.3 管理端分页查询电子荣誉证书台账
  */
-export async function getCertificateListApi(params: CertificateQueryParams) {
-  const cleanParams: Record<string, any> = {}
+export async function getCertificateListApi(
+  params: CertificateQueryParams
+): Promise<PageResult<CertificateItem>> {
+  const cleanParams: Record<string, string | number> = {}
   if (params.page) cleanParams.page = params.page
   if (params.size) cleanParams.size = params.size
   if (params.certificateNo?.trim()) cleanParams.certificateNo = params.certificateNo.trim()
@@ -148,8 +151,7 @@ export async function getCertificateListApi(params: CertificateQueryParams) {
   }
 
   try {
-    const res: any = await request.get('/certificate/list', { params: cleanParams })
-    const data = res?.records !== undefined ? res : (res?.data || res)
+    const data = await http.get<PageResult<CertificateItem>>('/certificate/list', cleanParams)
     if (data && Array.isArray(data.records)) {
       return data
     }
@@ -196,9 +198,7 @@ export async function getCertificateListApi(params: CertificateQueryParams) {
 
   return {
     records,
-    total,
-    page,
-    size
+    total
   }
 }
 
@@ -206,17 +206,15 @@ export async function getCertificateListApi(params: CertificateQueryParams) {
  * 8.4 管理端撤销电子荣誉证书 (Revoke)
  * 撤销为不可逆写操作，失败绝不伪装成功
  */
-export async function revokeCertificateApi(id: number, revokeReason: string): Promise<any> {
-  return await request.put(`/certificate/${id}/revoke`, { revokeReason })
+export function revokeCertificateApi(id: number, revokeReason: string): Promise<void> {
+  return http.put<void>(`/certificate/${id}/revoke`, { revokeReason })
 }
 
 /**
  * 8.5 管理端荣誉证书大盘聚合指标 (GET /certificate/metrics)
  */
-export async function getCertificateMetricsApi(): Promise<CertificateMetricsVO> {
-  const res: any = await request.get('/certificate/metrics')
-  const data = res?.data !== undefined ? res.data : res
-  return data as CertificateMetricsVO
+export function getCertificateMetricsApi(): Promise<CertificateMetricsVO> {
+  return http.get<CertificateMetricsVO>('/certificate/metrics')
 }
 
 /**
@@ -228,23 +226,24 @@ export async function verifyCertificateApi(certificateNo: string): Promise<Certi
     throw new Error('请输入待核验的证书编号')
   }
   try {
-    const res: any = await request.get(`/certificate/verify/${encodeURIComponent(code)}`)
-    const data = (res && res.data) ? res.data : res
+    const data = await http.get<Partial<CertificateVerifyResult> & { studentName?: string }>(
+      `/certificate/verify/${encodeURIComponent(code)}`
+    )
     if (data && (data.certificateNo || data.title)) {
       return {
         certificateNo: data.certificateNo || code,
         studentNameMasked: data.studentNameMasked || data.studentName || '同学',
-        title: data.title,
-        activityTitle: data.activityTitle,
-        issuer: data.issuer,
-        issueTime: data.issueTime,
-        status: data.status,
+        title: data.title || '',
+        activityTitle: data.activityTitle || '',
+        issuer: data.issuer || '',
+        issueTime: data.issueTime || '',
+        status: data.status ?? 0,
         statusText: data.statusText || (data.status === 1 ? '有效 (VALID)' : data.status === 2 ? '已撤销 (REVOKED)' : '已过期 (EXPIRED)'),
         revokeReason: data.revokeReason,
         verifyTime: data.verifyTime || new Date().toLocaleString()
       }
     }
-  } catch (error: any) {
+  } catch (error) {
     if (!ALLOW_MOCK_FALLBACK) {
       throw error
     }

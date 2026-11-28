@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import { useWebSocket, onWsMessage } from '@/hooks/useWebSocket'
 import {
+  Calendar,
   Fold,
   Expand,
   SwitchButton,
@@ -383,7 +384,7 @@ const handleLogout = async () => {
             size="small"
             class="delete-btn"
             :icon="Delete"
-            @click="(e) => handleDeleteNotice(item, e)"
+            @click="(e: Event) => handleDeleteNotice(item, e)"
           />
         </div>
 
