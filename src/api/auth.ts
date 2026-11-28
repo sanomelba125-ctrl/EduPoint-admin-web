@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from 'axios'
 import { http } from '@/utils/request'
 import type { UserInfo } from '@/store/user'
 
@@ -9,7 +10,7 @@ export interface LoginParams {
 
 export interface LoginResult {
   token: string
-  userInfo: UserInfo
+  userInfo?: UserInfo
   user?: UserInfo
 }
 
@@ -30,6 +31,6 @@ export function logoutApi(): Promise<void> {
 /**
  * 获取当前登录用户信息 (GET /api/auth/me)
  */
-export function getCurrentUserApi(): Promise<UserInfo> {
-  return http.get<UserInfo>('/auth/me')
+export function getCurrentUserApi(config?: AxiosRequestConfig): Promise<UserInfo> {
+  return http.get<UserInfo>('/auth/me', undefined, config)
 }

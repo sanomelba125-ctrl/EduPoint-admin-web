@@ -11,9 +11,10 @@ export interface UserInfo {
 
 export const useUserStore = defineStore('user', () => {
   const token = ref<string>(localStorage.getItem('admin_token') || '')
-  
-  const savedUserInfo = localStorage.getItem('admin_user_info')
-  const userInfo = ref<UserInfo | null>(savedUserInfo ? JSON.parse(savedUserInfo) : null)
+
+  // 用户信息（含 role）仅驻留 Pinia 内存，不从 localStorage 读取或持久化，防止角色被篡改及损坏 JSON 导致启动白屏
+  localStorage.removeItem('admin_user_info')
+  const userInfo = ref<UserInfo | null>(null)
   const isCollapse = ref<boolean>(false)
 
   const setToken = (newToken: string) => {
@@ -21,9 +22,8 @@ export const useUserStore = defineStore('user', () => {
     localStorage.setItem('admin_token', newToken)
   }
 
-  const setUserInfo = (info: UserInfo) => {
+  const setUserInfo = (info: UserInfo | null) => {
     userInfo.value = info
-    localStorage.setItem('admin_user_info', JSON.stringify(info))
   }
 
   const toggleCollapse = () => {

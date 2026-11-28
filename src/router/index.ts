@@ -124,7 +124,11 @@ export const routes: RouteRecordRaw[] = [
         path: 'certificate',
         name: 'Certificate',
         component: () => import('@/views/certificate/index.vue'),
-        meta: { title: '电子证书防伪', icon: markRaw(Medal) }
+        meta: {
+          title: '电子证书防伪',
+          icon: markRaw(Medal),
+          roles: ['SUPER_ADMIN', 'ADMIN', 'COUNSELOR']
+        }
       },
       {
         path: 'qa-knowledge',
@@ -162,29 +166,43 @@ const router = createRouter({
   routes
 })
 
-import { useUserStore } from '@/store/user'
+import { useUserStore, type UserInfo } from '@/store/user'
 import { getCurrentUserApi } from '@/api/auth'
+
+let pendingUserRequest: Promise<UserInfo> | null = null
 
 // 权限路由守卫：防止未登录访问或非授权角色 URL 越权偷渡
 router.beforeEach(async (to, _from, next) => {
   if (to.meta.title) {
     document.title = `${to.meta.title} - 学生活动打卡与积分管理系统`
   }
+  const userStore = useUserStore()
   const token = localStorage.getItem('admin_token')
   if (!token) {
+    if (userStore.token || userStore.userInfo) {
+      userStore.logout()
+    }
     return to.path === '/login' ? next() : next('/login')
   }
   if (to.path === '/login') {
     return next('/dashboard')
   }
 
-  const userStore = useUserStore()
   const requiredRoles = to.meta.roles as string[] | undefined
 
-  // 若本地尚无用户信息或目标路由需要特定角色鉴权，直接从后端拉取权威身份事实源，防止 localStorage 伪造角色越权
-  if (!userStore.userInfo || (requiredRoles && requiredRoles.length > 0)) {
+  // 仅在内存尚无含有效角色的用户信息时请求 /auth/me，避免切页重复阻塞及登录返回值缺 role 误踢
+  if (!userStore.userInfo?.role) {
     try {
-      const user = await getCurrentUserApi()
+      if (!pendingUserRequest) {
+        pendingUserRequest = getCurrentUserApi().finally(() => {
+          pendingUserRequest = null
+        })
+      }
+      const user = await pendingUserRequest
+      if (!localStorage.getItem('admin_token')) {
+        userStore.logout()
+        return next('/login')
+      }
       userStore.setUserInfo(user)
     } catch {
       userStore.logout()
@@ -197,6 +215,10 @@ router.beforeEach(async (to, _from, next) => {
   if (requiredRoles && requiredRoles.length > 0) {
     if (!userRole || !requiredRoles.includes(userRole)) {
       ElMessage.warning('权限不足：当前角色无权访问该功能模块')
+      if (to.path === '/dashboard') {
+        userStore.logout()
+        return next('/login')
+      }
       return next({ path: '/dashboard', replace: true })
     }
   }

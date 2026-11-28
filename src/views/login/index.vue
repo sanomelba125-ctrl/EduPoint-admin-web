@@ -46,7 +46,8 @@ const handleLogin = async () => {
     }
 
     userStore.setToken(res.token)
-    userStore.setUserInfo(res.userInfo ?? res.user)
+    const loginUser = res.userInfo ?? res.user ?? null
+    userStore.setUserInfo(loginUser)
     ElMessage.success('管理员身份鉴权成功，正在进入系统...')
     await router.push('/dashboard')
   } catch {
