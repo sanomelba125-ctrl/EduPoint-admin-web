@@ -32,6 +32,26 @@ export interface QaKnowledgeQuery extends PageQuery {
   status?: number | string
 }
 
+export interface RagStatsVO {
+  enabled: boolean
+  embeddingAvailable: boolean
+  rerankAvailable: boolean
+  embeddingModel: string
+  rerankModel: string
+  minScore: number
+  topN: number
+  activeChunkCount: number
+}
+
+export interface RagSyncSummaryVO {
+  totalKnowledge: number
+  indexedKnowledge: number
+  totalChunks: number
+  embeddedChunks: number
+  skippedKnowledge: number
+  costMs: number
+}
+
 /**
  * 分页获取知识库条目列表 (GET /api/admin/qa-knowledge/page)
  */
@@ -73,5 +93,22 @@ export function deleteQaKnowledge(id: number): Promise<boolean> {
 export function toggleQaKnowledgeStatus(id: number, status: number): Promise<boolean> {
   return http.put<boolean>(`/admin/qa-knowledge/${id}/status`, null, {
     params: { status }
+  })
+}
+
+/**
+ * 获取知识库 Hybrid RAG 向量索引与模型配置统计 (GET /api/admin/qa-knowledge/rag/stats)
+ */
+export function getQaKnowledgeRagStats(silent = false): Promise<RagStatsVO> {
+  return http.get<RagStatsVO>('/admin/qa-knowledge/rag/stats', undefined, silent ? { silentError: true } : undefined)
+}
+
+/**
+ * 触发知识库 Hybrid RAG 索引同步或全量重建 (POST /api/admin/qa-knowledge/rag/rebuild?force=false|true)
+ */
+export function rebuildQaKnowledgeRagIndex(force = false): Promise<RagSyncSummaryVO> {
+  return http.post<RagSyncSummaryVO>('/admin/qa-knowledge/rag/rebuild', null, {
+    params: { force },
+    timeout: 60000
   })
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -22,11 +22,16 @@ import {
   updateQaKnowledge,
   deleteQaKnowledge,
   toggleQaKnowledgeStatus,
+  getQaKnowledgeRagStats,
+  rebuildQaKnowledgeRagIndex,
   type QaKnowledgeVO,
   type QaKnowledgeDTO,
-  type QaKnowledgeQuery
+  type QaKnowledgeQuery,
+  type RagStatsVO,
+  type RagSyncSummaryVO
 } from '@/api/qa-knowledge'
 import { usePageList } from '@/hooks/usePageList'
+import RagIndexStatusBar from './components/RagIndexStatusBar.vue'
 
 // 知识库分类字典与标签样式定义
 const categoryMap: Record<
@@ -153,6 +158,7 @@ const handleSubmit = async () => {
       }
       dialogVisible.value = false
       fetchKnowledge()
+      fetchRagStats(true)
     } catch (err: any) {
       ElMessage.error(err.message || '操作失败，请重试')
     } finally {
@@ -180,6 +186,7 @@ const handleToggleStatus = async (row: QaKnowledgeVO) => {
     await toggleQaKnowledgeStatus(row.id, newStatus)
     row.status = newStatus
     ElMessage.success(`知识条目已成功${actionText}`)
+    fetchRagStats(true)
   } catch (err: any) {
     if (err !== 'cancel') {
       ElMessage.error(err.message || '状态切换失败')
@@ -202,6 +209,7 @@ const handleDelete = async (row: QaKnowledgeVO) => {
     await deleteQaKnowledge(row.id)
     ElMessage.success('知识库条目已删除')
     fetchKnowledge()
+    fetchRagStats(true)
   } catch (err: any) {
     if (err !== 'cancel') {
       ElMessage.error(err.message || '删除失败')
@@ -237,6 +245,65 @@ const router = useRouter()
 const goToAiSimulator = () => {
   router.push('/ai-simulator')
 }
+
+// Hybrid RAG 索引运维状态条
+const ragStats = ref<RagStatsVO | null>(null)
+const ragStatsLoading = ref(false)
+const ragSyncing = ref(false)
+const lastRagSummary = ref<RagSyncSummaryVO | null>(null)
+
+const fetchRagStats = async (silent = false) => {
+  ragStatsLoading.value = true
+  try {
+    ragStats.value = await getQaKnowledgeRagStats(silent)
+  } catch {
+    if (!silent) {
+      ElMessage.warning('获取向量索引状态失败，请稍后重试')
+    }
+  } finally {
+    ragStatsLoading.value = false
+  }
+}
+
+const handleRebuildRag = async (force: boolean) => {
+  if (force) {
+    try {
+      await ElMessageBox.confirm(
+        '强制全量重建将对全部启用知识条目重新生成向量，可能产生额外模型调用耗时，确定继续吗？',
+        '强制重建索引',
+        {
+          confirmButtonText: '确定重建',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      )
+    } catch {
+      return
+    }
+  }
+
+  ragSyncing.value = true
+  try {
+    const summary = await rebuildQaKnowledgeRagIndex(force)
+    lastRagSummary.value = summary
+    ElMessage.success(
+      force
+        ? `全量重建完成：更新 ${summary.totalChunks} 个分块，耗时 ${summary.costMs} ms`
+        : `增量同步完成：跳过 ${summary.skippedKnowledge} 条，嵌入 ${summary.embeddedChunks} 块`
+    )
+    await fetchRagStats(true)
+  } catch (err: any) {
+    if (!err?.handled) {
+      ElMessage.error(err?.message || '索引同步失败，请稍后重试')
+    }
+  } finally {
+    ragSyncing.value = false
+  }
+}
+
+onMounted(() => {
+  fetchRagStats(true)
+})
 </script>
 
 <template>
@@ -302,6 +369,16 @@ const goToAiSimulator = () => {
       </el-col>
     </el-row>
 
+    <!-- 向量检索索引状态与运维操作条 -->
+    <RagIndexStatusBar
+      :stats="ragStats"
+      :loading="ragStatsLoading"
+      :syncing="ragSyncing"
+      :last-summary="lastRagSummary"
+      @refresh="fetchRagStats(false)"
+      @rebuild="handleRebuildRag"
+    />
+
     <!-- 检索与操作卡片 -->
     <el-card shadow="never" class="filter-card">
       <el-form :inline="true" :model="queryParams" class="filter-form">
@@ -361,7 +438,7 @@ const goToAiSimulator = () => {
     <el-card shadow="never" class="table-card">
       <el-table
         v-loading="loading"
-        max-height="calc(100vh - 436px)"
+        max-height="calc(100vh - 496px)"
         :data="knowledgeList"
         stripe
         style="width: 100%"
