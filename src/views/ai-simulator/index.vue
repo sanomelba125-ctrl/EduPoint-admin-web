@@ -24,6 +24,14 @@ interface ChatMessage {
     resultFactJson?: string
     executionTimeMs?: number
   }
+  actionConfirm?: {
+    actionToken: string
+    actionType: string
+    targetId?: number
+    targetTitle: string
+    summary: string
+    expiresInSeconds?: number
+  }
   time?: string
 }
 
@@ -47,7 +55,11 @@ const toolNameMap: Record<string, string> = {
   query_my_orders: '查询礼品兑换订单与提货码 (query_my_orders)',
   query_my_activities: '查询校园活动报名与候补 (query_my_activities)',
   query_my_certificates: '查询荣誉证书与防伪验真码 (query_my_certificates)',
-  search_platform_knowledge: '检索官方知识库规则 (search_platform_knowledge)'
+  search_platform_knowledge: '检索官方知识库规则 (search_platform_knowledge)',
+  search_open_activities: '检索可报名校园活动 (search_open_activities)',
+  search_mall_gifts: '检索积分商城在架礼品 (search_mall_gifts)',
+  prepare_activity_signup: '生成活动报名确认卡片 (prepare_activity_signup)',
+  prepare_gift_exchange: '生成礼品兑换确认卡片 (prepare_gift_exchange)'
 }
 
 const getToolLabel = (name?: string) => {
@@ -196,7 +208,7 @@ const handleSend = async () => {
               debugInfo.ttftMs = Date.now() - startTime
             }
 
-            if (data.source) {
+            if (data.source && data.source !== 'ACTION_CONFIRM') {
               assistantMsg.source = data.source
               debugInfo.source = data.source
               if (data.source === 'SENSENOVA') {
@@ -209,6 +221,8 @@ const handleSend = async () => {
                 debugInfo.engine = '本地智能工具引擎 (Local Fallback)'
               } else if (data.source === 'KNOWLEDGE_BASE') {
                 debugInfo.engine = '官方知识库直连引擎'
+              } else if (data.source === 'SECURITY_GUARD') {
+                debugInfo.engine = '安全护栏拦截'
               } else {
                 debugInfo.engine = `${data.source} 大模型`
               }
@@ -224,6 +238,10 @@ const handleSend = async () => {
                 executionTimeMs: data.toolCall.executionTimeMs
               }
               debugInfo.lastToolCall = { ...assistantMsg.toolCall }
+            }
+
+            if (data.actionConfirm && data.actionConfirm.actionToken) {
+              assistantMsg.actionConfirm = { ...data.actionConfirm }
             }
 
             if (data.content) {
@@ -332,6 +350,18 @@ onUnmounted(() => {
                 <div :class="['bubble-text', msg.role]">
                   {{ msg.content }}
                 </div>
+
+                <div v-if="msg.role === 'assistant' && msg.actionConfirm" class="action-preview-card">
+                  <div class="ap-head">
+                    <el-tag size="small" type="primary" effect="plain">
+                      {{ msg.actionConfirm.actionType === 'ACTIVITY_SIGNUP' ? '活动报名确认卡片' : '礼品兑换确认卡片' }}
+                    </el-tag>
+                    <span class="ap-title">{{ msg.actionConfirm.targetTitle }}</span>
+                  </div>
+                  <div class="ap-summary">{{ msg.actionConfirm.summary }}</div>
+                  <div class="ap-note">管理员模拟模式仅预览待确认动作卡片（学生端点击后执行）</div>
+                </div>
+
                 <div class="msg-timestamp">{{ msg.time }}</div>
               </div>
             </div>
@@ -837,5 +867,39 @@ onUnmounted(() => {
   font-size: 12px;
   line-height: 1.5;
   color: var(--app-color-success);
+}
+
+.action-preview-card {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ap-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ap-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--app-text-1);
+}
+
+.ap-summary {
+  font-size: 12px;
+  color: var(--app-text-2);
+  line-height: 1.5;
+}
+
+.ap-note {
+  font-size: 11px;
+  color: #64748b;
 }
 </style>
