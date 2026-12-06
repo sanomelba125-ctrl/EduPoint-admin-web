@@ -1,18 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import {
-  Search,
-  RefreshRight,
-  Refresh,
-  Download,
-  Checked,
-  Calendar,
-  Timer,
-  Close,
-  Location,
-  View
-} from '@element-plus/icons-vue'
+import { Search, RefreshRight, Refresh, Download, Location, View } from '@element-plus/icons-vue'
 import {
   getActivityRecordList,
   getActivityRecordMetrics,
@@ -127,65 +116,26 @@ const formatTime = (timeStr?: string) => {
 </script>
 
 <template>
-  <div class="activity-records-page">
-    <!-- 顶部 KPI 统计卡片 -->
-    <el-row :gutter="16" class="stats-row">
-      <el-col :xs="12" :sm="6" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon-wrapper bg-blue">
-              <el-icon :size="24"><Calendar /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-title">全校报名参与人次</div>
-              <div class="stat-value text-blue">{{ metrics.totalRecords }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="12" :sm="6" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon-wrapper bg-green">
-              <el-icon :size="24"><Checked /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-title">已出勤打卡人数</div>
-              <div class="stat-value text-green">{{ metrics.completedCount }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="12" :sm="6" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon-wrapper bg-orange">
-              <el-icon :size="24"><Timer /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-title">待打卡履约人次</div>
-              <div class="stat-value text-orange">{{ metrics.pendingCount }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="12" :sm="6" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon-wrapper bg-purple">
-              <el-icon :size="24"><Close /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-title">取消 / 未履约失效</div>
-              <div class="stat-value text-purple">{{ metrics.cancelledCount }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+  <div class="page">
+    <!-- 顶部指标 -->
+    <div class="kpi-row">
+      <div class="kpi-item">
+        <div class="kpi-label">报名人次</div>
+        <div class="kpi-value">{{ metrics.totalRecords }}</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">已出勤打卡</div>
+        <div class="kpi-value">{{ metrics.completedCount }}</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">待打卡</div>
+        <div class="kpi-value">{{ metrics.pendingCount }}</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">已取消 / 失效</div>
+        <div class="kpi-value">{{ metrics.cancelledCount }}</div>
+      </div>
+    </div>
 
     <!-- 筛选工具栏 -->
     <el-card shadow="never" class="filter-card">
@@ -228,7 +178,6 @@ const formatTime = (timeStr?: string) => {
             style="width: 150px"
             @change="handleSearch"
           >
-            <el-option label="全部状态" :value="undefined" />
             <el-option label="已报名·待打卡" :value="1" />
             <el-option label="已出勤·已发分" :value="2" />
             <el-option label="已取消/失效" :value="3" />
@@ -409,7 +358,7 @@ const formatTime = (timeStr?: string) => {
           </el-descriptions-item>
 
           <el-descriptions-item label="获得奖励积分">
-            <span style="color: var(--app-color-warning); font-weight: bold; font-size: 15px;">
+            <span style="color: var(--app-warning); font-weight: bold; font-size: 15px;">
               +{{ currentRecord.pointsAwarded || 0 }} 积分
             </span>
           </el-descriptions-item>
@@ -437,7 +386,7 @@ const formatTime = (timeStr?: string) => {
           </el-descriptions-item>
 
           <el-descriptions-item label="动态验签 Nonce" :span="2">
-            <span class="mono-code" style="font-size: 12px; color: #606266;">
+            <span class="mono-code" style="font-size: 12px; color: var(--app-text-2);">
               {{ currentRecord.qrNonceUsed || '未扫码' }}
             </span>
           </el-descriptions-item>
@@ -458,92 +407,23 @@ const formatTime = (timeStr?: string) => {
 </template>
 
 <style scoped>
-.activity-records-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 
-/* 顶部统计卡片 */
-.stats-row {
-  margin-bottom: 4px;
-}
-
-.stat-card {
-  border-radius: 8px;
-  border: 1px solid var(--app-border-lighter);
-  transition: all 0.3s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.stat-icon-wrapper {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.bg-blue {
-  background: linear-gradient(135deg, var(--app-color-primary), var(--app-color-primary));
-}
-
-.bg-green {
-  background: linear-gradient(135deg, var(--app-color-success), var(--app-color-success));
-}
-
-.bg-orange {
-  background: linear-gradient(135deg, var(--app-color-warning), var(--app-color-warning));
-}
-
-.bg-purple {
-  background: linear-gradient(135deg, var(--app-accent-purple-light), var(--app-accent-purple-dark));
-}
-
-.stat-info {
-  overflow: hidden;
-}
-
-.stat-title {
-  font-size: 13px;
-  color: var(--app-text-3);
-  margin-bottom: 4px;
-}
-
-.stat-value {
-  font-size: 22px;
-  font-weight: 700;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.text-blue { color: var(--app-color-primary); }
-.text-green { color: var(--app-color-success); }
-.text-orange { color: var(--app-color-warning); }
-.text-purple { color: var(--app-accent-purple-dark); }
 
 /* 筛选表单 */
 .filter-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .filter-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin-bottom: -18px;
+  gap: var(--app-space-3);
+}
+
+.filter-form :deep(.el-form-item) {
+  margin-bottom: 0;
+  margin-right: 0;
 }
 
 .actions-item {
@@ -552,13 +432,13 @@ const formatTime = (timeStr?: string) => {
 
 /* 表格区域 */
 .table-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .mono-code {
   font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
   font-size: 13px;
-  color: var(--app-color-primary);
+  color: var(--app-primary);
   background-color: var(--el-color-primary-light-9);
   padding: 2px 6px;
   border-radius: 4px;
@@ -575,7 +455,7 @@ const formatTime = (timeStr?: string) => {
 }
 
 .points-awarded-text {
-  color: var(--app-color-warning);
+  color: var(--app-warning);
   font-weight: bold;
   font-size: 14px;
 }
@@ -586,7 +466,7 @@ const formatTime = (timeStr?: string) => {
 }
 
 .text-success {
-  color: var(--app-color-success);
+  color: var(--app-success);
   font-weight: 500;
 }
 

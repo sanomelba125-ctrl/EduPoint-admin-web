@@ -210,10 +210,10 @@ async function initAMap() {
     const circle = new AMap.Circle({
       center,
       radius,
-      strokeColor: '#409EFF',
+      strokeColor: '#2563eb',
       strokeOpacity: 0.85,
       strokeWeight: 2,
-      fillColor: '#409EFF',
+      fillColor: '#2563eb',
       fillOpacity: 0.18
     })
     circle.setMap(map)
@@ -515,19 +515,19 @@ function goBack() {
 
     <el-form ref="formRef" :model="form" :rules="rules" label-width="140px" class="edit-form">
 
-      <!-- ① 基本信息 -->
+      <!-- 基本信息 -->
       <el-card shadow="never" class="form-section">
         <template #header>
-          <span class="section-title">① 活动基本信息</span>
+          <span class="section-title">基本信息</span>
         </template>
 
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :md="12">
             <el-form-item label="活动标题" prop="title">
               <el-input v-model="form.title" placeholder="例：开源鸿蒙生态前沿技术公开课" maxlength="80" show-word-limit />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :md="12">
             <el-form-item label="业务分类" prop="category">
               <el-select v-model="form.category" style="width: 100%;">
                 <el-option
@@ -542,7 +542,7 @@ function goBack() {
         </el-row>
 
         <el-row :gutter="20">
-          <el-col :span="8">
+          <el-col :xs="24" :md="8">
             <el-form-item label="奖励积分" prop="points">
               <el-input-number
                 v-model="form.points"
@@ -553,7 +553,7 @@ function goBack() {
               />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :md="8">
             <el-form-item label="报名容量上限" prop="registrationLimit">
               <el-input-number
                 v-model="form.registrationLimit"
@@ -564,7 +564,7 @@ function goBack() {
               />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :md="8">
             <el-form-item label="候补队列机制">
               <el-switch
                 v-model="form.waitlistEnabled"
@@ -578,7 +578,7 @@ function goBack() {
         </el-row>
 
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :md="12">
             <el-form-item label="活动开始时间" prop="startTime">
               <el-date-picker
                 v-model="form.startTime"
@@ -589,7 +589,7 @@ function goBack() {
               />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :md="12">
             <el-form-item label="活动结束时间" prop="endTime">
               <el-date-picker
                 v-model="form.endTime"
@@ -629,7 +629,7 @@ function goBack() {
       <el-card shadow="never" class="form-section">
         <template #header>
           <div class="section-header">
-            <span class="section-title">② 现场签到打卡地理围栏（高德 2.0 地图智能选址）</span>
+            <span class="section-title">签到地点与范围</span>
             <el-switch
               v-model="form.locationCheckEnabled"
               :active-value="1"
@@ -692,10 +692,10 @@ function goBack() {
           </el-col>
         </el-row>
 
-        <!-- 高德地图智能选址工作台（通栏独立排版，空间宽裕舒展） -->
+        <!-- 地图选点区 -->
         <div class="map-section-block">
           <div class="map-section-header">
-            <span class="map-title-label">地图智能选址与打卡范围标定</span>
+            <span class="map-title-label">在地图上标定签到地点</span>
             <span class="map-title-sub">支持关键字检索建筑地点、设备定位、点击或拖拽红色图钉快速导入</span>
           </div>
 
@@ -761,13 +761,13 @@ function goBack() {
 
               <!-- 加载中态 -->
               <div v-if="mapLoading" class="map-loading-mask">
-                <el-icon class="is-loading" :size="28" color="var(--app-color-primary)"><Position /></el-icon>
-                <span class="loading-text">高德地图 2.0 空间引擎加载中...</span>
+                <el-icon class="is-loading" :size="28" color="var(--app-primary)"><Position /></el-icon>
+                <span class="loading-text">地图加载中…</span>
               </div>
 
               <!-- 加载失败容错态 -->
               <div v-else-if="mapError" class="map-error-mask">
-                <el-icon :size="32" color="var(--app-color-danger)"><Warning /></el-icon>
+                <el-icon :size="32" color="var(--app-danger)"><Warning /></el-icon>
                 <span class="error-msg">{{ mapError }}</span>
                 <el-button type="primary" size="small" @click="initAMap">重新载入地图</el-button>
               </div>
@@ -775,7 +775,7 @@ function goBack() {
               <!-- 悬浮状态指示栏 -->
               <div v-if="mapLoaded" class="map-status-overlay">
                 <div class="overlay-left">
-                  <el-icon color="var(--app-color-success)"><CircleCheck /></el-icon>
+                  <el-icon color="var(--app-success)"><CircleCheck /></el-icon>
                   <span class="coord-tag">
                     <strong>打卡坐标：</strong>{{ form.longitude !== undefined && form.longitude !== null ? `${form.longitude}, ${form.latitude}` : '未选择 (请点击地图选址)' }}
                   </span>
@@ -796,7 +796,7 @@ function goBack() {
       <el-card shadow="never" class="form-section">
         <template #header>
           <div class="section-header">
-            <span class="section-title">③ 权威凭证（结营电子证书）</span>
+            <span class="section-title">结营证书</span>
             <el-switch
               v-model="form.certificateEnabled"
               :active-value="1"
@@ -809,12 +809,12 @@ function goBack() {
 
         <template v-if="form.certificateEnabled">
           <el-row :gutter="20">
-            <el-col :span="12">
+            <el-col :xs="24" :md="12">
               <el-form-item label="证书名称">
                 <el-input v-model="form.certificateTitle" placeholder="例：AI前沿学术讲座结业证书" />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :xs="24" :md="12">
               <el-form-item label="签发单位">
                 <el-input v-model="form.certificateIssuer" placeholder="例：校科技创新协会" />
               </el-form-item>
@@ -859,7 +859,7 @@ function goBack() {
   color: var(--el-text-color-placeholder);
 }
 .page-title {
-  font-size: 16px;
+  font-size: var(--app-font-lg);
   font-weight: 600;
   color: var(--el-text-color-primary);
   flex: 1;
@@ -876,12 +876,12 @@ function goBack() {
 }
 
 .form-section {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   border: 1px solid var(--app-border);
 }
 
 .section-title {
-  font-size: 15px;
+  font-size: var(--app-font-base);
   font-weight: 700;
   color: var(--app-text-1);
 }
@@ -927,9 +927,9 @@ function goBack() {
 .amap-wrapper {
   width: 100%;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   overflow: hidden;
-  background: #ffffff;
+  background: var(--app-surface);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   box-sizing: border-box;
 }
@@ -1008,7 +1008,7 @@ function goBack() {
   position: relative;
   width: 100%;
   height: 420px;
-  background-color: var(--app-border-lighter);
+  background-color: var(--app-border-light);
   box-sizing: border-box;
 }
 
@@ -1053,7 +1053,7 @@ function goBack() {
 }
 
 .error-msg {
-  color: var(--app-color-danger);
+  color: var(--app-danger);
   font-size: 13px;
   max-width: 360px;
 }
@@ -1064,18 +1064,17 @@ function goBack() {
   bottom: 12px;
   left: 12px;
   right: 12px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
+  background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 8px 14px;
-  font-size: 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  font-size: var(--app-font-xs);
+  box-shadow: var(--app-shadow-pop);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--app-space-2);
   pointer-events: none;
   z-index: 5;
 }
@@ -1097,13 +1096,13 @@ function goBack() {
 }
 
 .radius-tag {
-  color: var(--app-color-primary);
+  color: var(--app-primary);
   font-weight: 600;
 }
 
 .overlay-right {
   color: var(--app-text-2);
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1113,16 +1112,14 @@ function goBack() {
   position: sticky;
   bottom: 0;
   z-index: 30;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
+  background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 8px;
-  padding: 12px 24px;
+  border-radius: var(--app-radius-md);
+  padding: var(--app-space-3) var(--app-space-6);
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
-  margin-top: 20px;
+  gap: var(--app-space-3);
+  margin-top: var(--app-space-5);
 }
 
 /* 调整高德官方标识与版权信息位置，避免与底端选址信息悬浮条发生遮挡叠层 */

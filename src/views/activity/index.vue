@@ -228,14 +228,14 @@ function getProgressStatus(row: ActivityVO): '' | 'success' | 'exception' | 'war
 
 // 二维码倒计时颜色
 const countdownColor = computed(() => {
-  if (qrCountdown.value <= 5) return 'var(--app-color-danger)'
-  if (qrCountdown.value <= 10) return 'var(--app-color-warning)'
-  return 'var(--app-color-success)'
+  if (qrCountdown.value <= 5) return 'var(--app-danger)'
+  if (qrCountdown.value <= 10) return 'var(--app-warning)'
+  return 'var(--app-success)'
 })
 </script>
 
 <template>
-  <div class="activity-page">
+  <div class="page">
     <!-- 分类 Tabs -->
     <el-card shadow="never" class="tab-card" :body-style="{ padding: '0' }">
       <div class="category-tabs">
@@ -257,7 +257,7 @@ const countdownColor = computed(() => {
         <el-form-item label="活动名称">
           <el-input
             v-model="query.keyword"
-            placeholder="输入活动标题关键词..."
+            placeholder="输入活动名称"
             clearable
             style="width: 260px;"
             @keyup.enter="handleSearch"
@@ -417,9 +417,10 @@ const countdownColor = computed(() => {
       align-center
     >
       <div v-loading="qrLoading" class="qr-box">
-        <p class="qr-tip">请将此画面投屏至报告厅大屏幕，学生使用手机端扫码并校验现场 GPS 定位</p>
+        <p class="qr-tip">将此画面投屏到现场，学生用手机扫码并校验定位后完成签到</p>
 
         <div v-if="qrData" class="qr-canvas-wrap">
+          <!-- Canvas 渲染器无法解析 CSS var(--*)，必须传入真实十六进制色值（对应 --app-surface / --app-sider-bg） -->
           <QrcodeVue
             :value="qrData.qrContent"
             :size="220"
@@ -461,15 +462,11 @@ const countdownColor = computed(() => {
 </template>
 
 <style scoped>
-.activity-page {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+
 
 /* 分类 Tabs */
 .tab-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 .category-tabs {
   display: flex;
@@ -503,12 +500,12 @@ const countdownColor = computed(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0;
+  gap: var(--app-space-3);
   width: 100%;
 }
 .filter-form :deep(.el-form-item) {
   margin-bottom: 0;
-  margin-right: 12px;
+  margin-right: 0;
 }
 .filter-form :deep(.el-form-item:last-child) {
   margin-left: auto;
@@ -581,13 +578,13 @@ const countdownColor = computed(() => {
 .qr-canvas-wrap :deep(canvas) {
   box-sizing: content-box;
   padding: 12px;
-  background: #fff;
+  background: var(--app-surface);
   border: 1px solid var(--el-border-color-light);
   border-radius: 4px;
 }
 .qr-meta {
   background: var(--el-fill-color-light);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 12px 16px;
   text-align: left;
 }
@@ -606,7 +603,7 @@ const countdownColor = computed(() => {
   font-family: monospace;
   font-size: 13px;
   color: var(--el-color-primary);
-  background: #fff;
+  background: var(--app-surface);
   padding: 3px 8px;
   border-radius: 4px;
   border: 1px solid var(--el-color-primary-light-8);

@@ -73,7 +73,7 @@ const handleReset = () => {
   resetOrderFilters()
 }
 
-// 提货码现场核销弹窗
+// 核销提货码弹窗
 const verifyModalVisible = ref(false)
 const verifyInputCode = ref('')
 const verifyLoading = ref(false)
@@ -192,14 +192,14 @@ const handleConfirmCancel = async () => {
 </script>
 
 <template>
-  <div class="gift-order-page">
+  <div class="page">
     <!-- 筛选面板 -->
     <el-card shadow="never" class="filter-card">
       <el-form :inline="true" class="filter-form">
         <el-form-item label="检索订单">
           <el-input
             v-model="searchKeyword"
-            placeholder="输入学号 / 姓名 / 提货码 / 订单号..."
+            placeholder="学号 / 姓名 / 提货码 / 订单号"
             clearable
             style="width: 280px;"
             @keyup.enter="handleSearch"
@@ -214,9 +214,9 @@ const handleConfirmCancel = async () => {
             style="width: 150px;"
             @change="handleSearch"
           >
-            <el-option label="待提货 (待核销)" :value="1" />
-            <el-option label="已提货 (已完成)" :value="2" />
-            <el-option label="已取消 (已退款)" :value="3" />
+            <el-option label="待提货" :value="1" />
+            <el-option label="已提货" :value="2" />
+            <el-option label="已取消" :value="3" />
           </el-select>
         </el-form-item>
 
@@ -227,7 +227,7 @@ const handleConfirmCancel = async () => {
 
         <div class="filter-right">
           <el-button type="primary" :icon="Key" @click="openVerifyDialog()">
-            提货码现场核销
+            核销提货码
           </el-button>
         </div>
       </el-form>
@@ -377,7 +377,7 @@ const handleConfirmCancel = async () => {
       </div>
     </el-card>
 
-    <!-- 提货码现场核销弹窗 -->
+    <!-- 核销提货码弹窗 -->
     <el-dialog
       v-model="verifyModalVisible"
       title="现场提货码验证与核销"
@@ -385,7 +385,7 @@ const handleConfirmCancel = async () => {
       destroy-on-close
     >
       <div class="pickup-verify-box">
-        <div class="pickup-tip">请输入学生出示的 8 位提货凭证码 (或扫码枪直接录入)：</div>
+        <div class="pickup-tip">请输入学生出示的 8 位提货码，或用扫码枪录入</div>
         <div class="input-row">
           <el-input
             v-model="verifyInputCode"
@@ -457,7 +457,7 @@ const handleConfirmCancel = async () => {
         </div>
 
         <div v-if="matchedOrder.status === 1" class="res-alert">
-          核销确认后，订单状态将变更为【已提货 COMPLETED】，记录核销管理员与提货交付时间。
+          核销后订单将标记为已提货，并记录核销人与交付时间。
         </div>
       </div>
 
@@ -513,20 +513,22 @@ const handleConfirmCancel = async () => {
 </template>
 
 <style scoped>
-.gift-order-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
+
 
 .filter-card, .table-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .filter-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--app-space-3);
+}
+
+.filter-form :deep(.el-form-item) {
+  margin-bottom: 0;
+  margin-right: 0;
 }
 
 .filter-right {
@@ -576,7 +578,7 @@ const handleConfirmCancel = async () => {
 .pickup-verify-box {
   background: var(--el-fill-color-light);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 16px;
   margin-bottom: 16px;
 }
@@ -594,7 +596,7 @@ const handleConfirmCancel = async () => {
 
 .pickup-verify-input :deep(input) {
   font-family: monospace;
-  font-size: 16px;
+  font-size: var(--app-font-lg);
   letter-spacing: 2px;
   text-transform: uppercase;
   font-weight: 700;
@@ -603,7 +605,7 @@ const handleConfirmCancel = async () => {
 
 .verify-result-card {
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 14px;
 }
 

@@ -251,7 +251,7 @@ const handleDelete = (row: SysUserVO) => {
 </script>
 
 <template>
-  <div class="user-management-container">
+  <div class="page">
     <!-- 头部检索过滤区 -->
     <el-card shadow="never" class="filter-card">
       <el-form :inline="true" :model="queryParams" class="filter-form">
@@ -291,7 +291,7 @@ const handleDelete = (row: SysUserVO) => {
             @clear="handleSearch"
           >
             <el-option label="正常启用" :value="1" />
-            <el-option label="已被禁用" :value="0" />
+            <el-option label="已停用" :value="0" />
           </el-select>
         </el-form-item>
 
@@ -301,7 +301,7 @@ const handleDelete = (row: SysUserVO) => {
         </el-form-item>
 
         <div class="filter-right-action">
-          <el-button type="success" :icon="Plus" @click="handleOpenCreate">新增管理员</el-button>
+          <el-button type="primary" :icon="Plus" @click="handleOpenCreate">新增管理员</el-button>
         </div>
       </el-form>
     </el-card>
@@ -534,26 +534,23 @@ const handleDelete = (row: SysUserVO) => {
 </template>
 
 <style scoped>
-.user-management-container {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
+
 
 .filter-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .filter-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--app-space-3);
   position: relative;
 }
 
 .filter-form :deep(.el-form-item) {
   margin-bottom: 0;
-  margin-right: 18px;
+  margin-right: 0;
 }
 
 .filter-right-action {
@@ -561,7 +558,7 @@ const handleDelete = (row: SysUserVO) => {
 }
 
 .table-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .pagination-wrapper {

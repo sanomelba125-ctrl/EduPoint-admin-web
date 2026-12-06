@@ -40,7 +40,7 @@ const {
 
 // 弹窗状态
 const dialogVisible = ref(false)
-const dialogTitle = ref('上架新礼品')
+const dialogTitle = ref('新增礼品')
 const isEdit = ref(false)
 const submitLoading = ref(false)
 const formRef = ref<FormInstance>()
@@ -65,7 +65,7 @@ const formRules = reactive<FormRules>({
 
 const openCreateDialog = () => {
   isEdit.value = false
-  dialogTitle.value = '上架新礼品'
+  dialogTitle.value = '新增礼品'
   formData.id = undefined
   formData.name = ''
   formData.pointsCost = 100
@@ -230,13 +230,13 @@ const handleDelete = async (row: GiftVO) => {
 </script>
 
 <template>
-  <div class="gift-page">
+  <div class="page">
     <el-card shadow="never" class="filter-card">
       <el-form :inline="true" :model="queryParams" class="filter-form">
         <el-form-item label="礼品名称">
           <el-input
             v-model="queryParams.name"
-            placeholder="搜索礼品名称..."
+            placeholder="搜索礼品名称"
             clearable
             style="width: 220px;"
             @keyup.enter="handleSearch"
@@ -259,7 +259,7 @@ const handleDelete = async (row: GiftVO) => {
           <el-button :icon="Refresh" @click="handleReset">重置</el-button>
         </el-form-item>
         <div class="filter-right">
-          <el-button type="primary" :icon="Plus" @click="openCreateDialog">上架新礼品</el-button>
+          <el-button type="primary" :icon="Plus" @click="openCreateDialog">新增礼品</el-button>
         </div>
       </el-form>
     </el-card>
@@ -510,12 +510,12 @@ const handleDelete = async (row: GiftVO) => {
 .gift-info-banner {
   background: var(--el-fill-color-light);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 14px 16px;
 }
 
 .banner-title {
-  font-size: 15px;
+  font-size: var(--app-font-base);
   font-weight: 600;
   color: var(--el-text-color-primary);
   margin-bottom: 6px;
@@ -532,7 +532,7 @@ const handleDelete = async (row: GiftVO) => {
 
 .preview-stock-box {
   background: var(--app-fill);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 10px 14px;
   display: flex;
   justify-content: space-between;
@@ -546,28 +546,30 @@ const handleDelete = async (row: GiftVO) => {
 }
 
 .preview-val {
-  font-size: 15px;
+  font-size: var(--app-font-base);
   font-weight: 700;
-  color: var(--app-color-success);
+  color: var(--app-success);
 }
 
 .preview-val.text-danger {
-  color: var(--app-color-danger);
-}
-.gift-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  color: var(--app-danger);
 }
 
+
 .filter-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .filter-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--app-space-3);
+}
+
+.filter-form :deep(.el-form-item) {
+  margin-bottom: 0;
+  margin-right: 0;
 }
 
 .filter-right {
@@ -575,7 +577,7 @@ const handleDelete = async (row: GiftVO) => {
 }
 
 .table-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .code-text {
@@ -593,7 +595,7 @@ const handleDelete = async (row: GiftVO) => {
 .thumb-box {
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--el-fill-color-light);
   border: 1px solid var(--el-border-color-lighter);
   display: flex;
@@ -607,7 +609,7 @@ const handleDelete = async (row: GiftVO) => {
 .gift-img {
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .gift-info {
@@ -635,7 +637,7 @@ const handleDelete = async (row: GiftVO) => {
 
 .points-text {
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--app-font-base);
   color: var(--el-color-warning);
 }
 
@@ -666,7 +668,7 @@ const handleDelete = async (row: GiftVO) => {
 
 .stock-total {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   color: var(--el-text-color-secondary);
 }
 

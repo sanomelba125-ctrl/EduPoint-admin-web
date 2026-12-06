@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import {
-  Search,
-  Refresh,
-  Coin,
-  ShoppingCart,
-  RefreshRight,
-  Tickets,
-  EditPen,
-  Download
-} from '@element-plus/icons-vue'
+import { Search, Refresh, EditPen, Download } from '@element-plus/icons-vue'
 import { downloadFile } from '@/utils/download'
 import {
   getAdminPointRecords,
@@ -201,65 +192,27 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="point-record-page">
+  <div class="page">
     <!-- 统计指标面板 -->
-    <el-row :gutter="16" class="metrics-row">
-      <el-col :xs="24" :sm="12" :md="6">
-        <div class="metric-card">
-          <div class="metric-info">
-            <span class="metric-title">活动打卡发放 (EARN)</span>
-            <div class="metric-number success">
-              +{{ metrics.totalEarnedPoints }} <span class="metric-unit">积分</span>
-            </div>
-          </div>
-          <div class="metric-icon-box success">
-            <el-icon><Coin /></el-icon>
-          </div>
-        </div>
-      </el-col>
-
-      <el-col :xs="24" :sm="12" :md="6">
-        <div class="metric-card">
-          <div class="metric-info">
-            <span class="metric-title">商城兑换消耗 (EXCHANGE)</span>
-            <div class="metric-number danger">
-              -{{ metrics.totalSpentPoints }} <span class="metric-unit">积分</span>
-            </div>
-          </div>
-          <div class="metric-icon-box danger">
-            <el-icon><ShoppingCart /></el-icon>
-          </div>
-        </div>
-      </el-col>
-
-      <el-col :xs="24" :sm="12" :md="6">
-        <div class="metric-card">
-          <div class="metric-info">
-            <span class="metric-title">退单返还积分 (REFUND)</span>
-            <div class="metric-number primary">
-              +{{ metrics.totalRefundedPoints }} <span class="metric-unit">积分</span>
-            </div>
-          </div>
-          <div class="metric-icon-box primary">
-            <el-icon><RefreshRight /></el-icon>
-          </div>
-        </div>
-      </el-col>
-
-      <el-col :xs="24" :sm="12" :md="6">
-        <div class="metric-card">
-          <div class="metric-info">
-            <span class="metric-title">人工特殊调账笔数</span>
-            <div class="metric-number">
-              {{ metrics.adjustCount }} <span class="metric-unit">笔</span>
-            </div>
-          </div>
-          <div class="metric-icon-box info">
-            <el-icon><Tickets /></el-icon>
-          </div>
-        </div>
-      </el-col>
-    </el-row>
+    <!-- 顶部指标 -->
+    <div class="kpi-row">
+      <div class="kpi-item">
+        <div class="kpi-label">活动打卡发放</div>
+        <div class="kpi-value">+{{ metrics.totalEarnedPoints }}<span class="kpi-unit">积分</span></div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">商城兑换消耗</div>
+        <div class="kpi-value">-{{ metrics.totalSpentPoints }}<span class="kpi-unit">积分</span></div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">退单返还</div>
+        <div class="kpi-value">+{{ metrics.totalRefundedPoints }}<span class="kpi-unit">积分</span></div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">人工调账</div>
+        <div class="kpi-value">{{ metrics.adjustCount }}<span class="kpi-unit">笔</span></div>
+      </div>
+    </div>
 
     <!-- 筛选面板 -->
     <el-card shadow="never" class="filter-card">
@@ -282,10 +235,10 @@ onMounted(() => {
             style="width: 170px;"
             @change="handleSearch"
           >
-            <el-option label="活动打卡发放 (EARN)" :value="1" />
-            <el-option label="商城兑换消耗 (EXCHANGE)" :value="2" />
+            <el-option label="活动打卡发放" :value="1" />
+            <el-option label="商城兑换消耗" :value="2" />
             <el-option label="系统人工调账 (MANUAL)" :value="3" />
-            <el-option label="取消订单退单 (REFUND)" :value="4" />
+            <el-option label="取消订单退单" :value="4" />
           </el-select>
         </el-form-item>
 
@@ -307,7 +260,7 @@ onMounted(() => {
     <el-card shadow="never" class="table-card">
       <el-table
         v-loading="loading"
-        max-height="calc(100vh - 436px)"
+        max-height="max(300px, 100vh - 436px)"
         :data="recordList"
         stripe
         style="width: 100%"
@@ -443,20 +396,20 @@ onMounted(() => {
         <!-- 试算预览卡片 -->
         <div v-if="selectedStudent" class="adjust-preview-card">
           <div class="preview-row">
-            <span>调账前可用分：</span>
-            <strong>{{ prevBalance }} pts</strong>
+            <span>调账前可用积分</span>
+            <strong>{{ prevBalance }}</strong>
           </div>
           <div class="preview-row">
-            <span>变更分值：</span>
+            <span>变更分值</span>
             <strong :class="changeValue > 0 ? 'text-success' : 'text-danger'">
-              {{ changeValue > 0 ? '+' : '' }}{{ changeValue }} pts
+              {{ changeValue > 0 ? '+' : '' }}{{ changeValue }}
             </strong>
           </div>
           <div class="preview-row">
-            <span>调账后可用分：</span>
+            <span>调账后可用积分</span>
             <strong :class="isNegativeWarning ? 'text-danger' : 'text-success'">
-              {{ afterBalance }} pts
-              <span v-if="isNegativeWarning">（扣减后变负数，系统不允许提交!）</span>
+              {{ afterBalance }}
+              <span v-if="isNegativeWarning">（扣减后不能为负数）</span>
             </strong>
           </div>
         </div>
@@ -493,95 +446,22 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.point-record-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 
-.metrics-row {
-  row-gap: 16px;
-}
-
-.metric-card {
-  background: #ffffff;
-  border-radius: 8px;
-  border: 1px solid var(--el-border-color-lighter);
-  padding: 16px 20px;
-  height: 100%;
-  box-sizing: border-box;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.metric-title {
-  font-size: 13px;
-  color: var(--el-text-color-secondary);
-}
-
-.metric-number {
-  font-size: 24px;
-  font-weight: 700;
-  margin-top: 4px;
-}
-
-.metric-number.success {
-  color: var(--el-color-success);
-}
-
-.metric-number.danger {
-  color: var(--el-color-danger);
-}
-
-.metric-number.primary {
-  color: var(--el-color-primary);
-}
-
-.metric-unit {
-  font-size: 13px;
-  font-weight: normal;
-  color: var(--el-text-color-secondary);
-}
-
-.metric-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-}
-
-.metric-icon-box.success {
-  background: var(--el-color-success-light-9);
-  color: var(--el-color-success);
-}
-
-.metric-icon-box.danger {
-  background: var(--el-color-danger-light-9);
-  color: var(--el-color-danger);
-}
-
-.metric-icon-box.primary {
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
-}
-
-.metric-icon-box.info {
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-regular);
-}
 
 .filter-card, .table-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .filter-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--app-space-3);
+}
+
+.filter-form :deep(.el-form-item) {
+  margin-bottom: 0;
+  margin-right: 0;
 }
 
 .filter-right {
@@ -619,7 +499,7 @@ onMounted(() => {
 }
 
 .pts-unit {
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   color: var(--el-text-color-secondary);
 }
 
@@ -636,7 +516,7 @@ onMounted(() => {
 
 .biz-tag {
   font-family: monospace;
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   background: var(--el-fill-color-light);
   border: 1px solid var(--el-border-color-lighter);
   padding: 2px 6px;

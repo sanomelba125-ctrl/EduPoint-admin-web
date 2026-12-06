@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
-import {
-  Position,
-  Delete,
-  Cpu,
-  Tools,
-  CircleCheck,
-  VideoPause
-} from '@element-plus/icons-vue'
+import { Position, Delete, Tools, CircleCheck, VideoPause } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/user'
 
@@ -273,16 +266,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="ai-simulator-page">
+  <div class="page">
     <div class="page-header">
-      <div class="header-left">
-        <h2 class="page-title">AI 智能体调试中枢 (Function Calling 仿真工作台)</h2>
-        <p class="page-desc">基于大模型两轮握手与本地工具降级，支持无缝切换学生身份并实时观测后端 5 大只读工具执行轨迹与 Fact JSON。</p>
+      <div>
+        <h2 class="page-title">AI 对话测试</h2>
+        <span class="page-sub">模拟学生身份提问，查看模型应答与后端工具调用过程</span>
       </div>
     </div>
 
     <div class="workbench-layout">
-      <!-- 左侧：真机仿真交互卡片 -->
+      <!-- 左侧：对话区 -->
       <div class="phone-panel">
         <div class="phone-shell">
           <!-- 身份选择栏 -->
@@ -299,7 +292,7 @@ onUnmounted(() => {
               v-model="customStudentNo"
               placeholder="输入学号"
               size="small"
-              style="width: 140px; margin-left: 8px;"
+              style="width: 140px;"
             />
           </div>
 
@@ -333,18 +326,18 @@ onUnmounted(() => {
                 <span v-else>学</span>
               </div>
               <div class="bubble-content-wrap">
-                <!-- 引擎微标 -->
+                <!-- 应答来源 -->
                 <div v-if="msg.role === 'assistant' && msg.source" class="source-tag">
-                  <el-tag size="small" effect="plain" type="success">
-                    {{ msg.source === 'SENSENOVA' ? '商汤日日新大模型' : (msg.source === 'QWEN' ? '通义千问 (Qwen 3.8-27B)' : (msg.source === 'TOOL_AGENT' ? 'Function Calling 调度' : (msg.source === 'KNOWLEDGE_BASE' ? '官方知识库' : '本地智能工具引擎'))) }}
-                  </el-tag>
+                  <span class="source-label">{{
+                    msg.source === 'SENSENOVA' ? '商汤日日新' : (msg.source === 'QWEN' ? '通义千问' : (msg.source === 'TOOL_AGENT' ? '工具调用' : (msg.source === 'KNOWLEDGE_BASE' ? '知识库' : (msg.source === 'SECURITY_GUARD' ? '安全护栏' : '本地工具'))))
+                  }}</span>
                 </div>
 
                 <!-- 工具调用动态卡片 -->
                 <div v-if="msg.toolCall" class="tool-call-banner">
                   <el-icon><Tools /></el-icon>
-                  <span class="tc-name">触发只读工具: <b>{{ msg.toolCall.toolName }}</b></span>
-                  <span v-if="msg.toolCall.executionTimeMs" class="tc-time">耗时 {{ msg.toolCall.executionTimeMs }}ms</span>
+                  <span class="tc-name">调用工具 <b>{{ msg.toolCall.toolName }}</b></span>
+                  <span v-if="msg.toolCall.executionTimeMs" class="tc-time">{{ msg.toolCall.executionTimeMs }}ms</span>
                 </div>
 
                 <div :class="['bubble-text', msg.role]">
@@ -353,13 +346,13 @@ onUnmounted(() => {
 
                 <div v-if="msg.role === 'assistant' && msg.actionConfirm" class="action-preview-card">
                   <div class="ap-head">
-                    <el-tag size="small" type="primary" effect="plain">
-                      {{ msg.actionConfirm.actionType === 'ACTIVITY_SIGNUP' ? '活动报名确认卡片' : '礼品兑换确认卡片' }}
-                    </el-tag>
+                    <span class="ap-kind">
+                      {{ msg.actionConfirm.actionType === 'ACTIVITY_SIGNUP' ? '活动报名' : '礼品兑换' }}
+                    </span>
                     <span class="ap-title">{{ msg.actionConfirm.targetTitle }}</span>
                   </div>
                   <div class="ap-summary">{{ msg.actionConfirm.summary }}</div>
-                  <div class="ap-note">管理员模拟模式仅预览待确认动作卡片（学生端点击后执行）</div>
+                  <div class="ap-note">此处仅预览确认卡片，学生端点击后才真正执行</div>
                 </div>
 
                 <div class="msg-timestamp">{{ msg.time }}</div>
@@ -369,12 +362,12 @@ onUnmounted(() => {
 
           <!-- 快捷提问气泡（统一中性色：五个指令语义平等，避免用红/绿/橙误导危险或成功语义） -->
           <div class="quick-chips-bar">
-            <span class="chips-title">快捷测试：</span>
-            <el-tag class="chip" size="small" effect="plain" @click="handleQuickAsk('我当前还有多少可用积分？最近有什么收支明细？')">查我的积分</el-tag>
-            <el-tag class="chip" size="small" effect="plain" @click="handleQuickAsk('我兑换的奖品订单有哪些？核销码是多少？')">查我的订单</el-tag>
-            <el-tag class="chip" size="small" effect="plain" @click="handleQuickAsk('我报名了哪些活动？有在候补排队的吗？')">查我的活动</el-tag>
-            <el-tag class="chip" size="small" effect="plain" @click="handleQuickAsk('查一下我的荣誉结项证书和防伪编号')">查我的证书</el-tag>
-            <el-tag class="chip" size="small" effect="plain" @click="handleQuickAsk('活动如果人数已满怎么候补？')">候补规则</el-tag>
+            <span class="chips-title">快捷提问</span>
+            <button type="button" class="chip" @click="handleQuickAsk('我当前还有多少可用积分？最近有什么收支明细？')">查我的积分</button>
+            <button type="button" class="chip" @click="handleQuickAsk('我兑换的奖品订单有哪些？核销码是多少？')">查我的订单</button>
+            <button type="button" class="chip" @click="handleQuickAsk('我报名了哪些活动？有在候补排队的吗？')">查我的活动</button>
+            <button type="button" class="chip" @click="handleQuickAsk('查一下我的荣誉结项证书和防伪编号')">查我的证书</button>
+            <button type="button" class="chip" @click="handleQuickAsk('活动如果人数已满怎么候补？')">候补规则</button>
           </div>
 
           <!-- 提问输入操作栏 -->
@@ -383,20 +376,19 @@ onUnmounted(() => {
               v-model="inputQuestion"
               type="textarea"
               :rows="2"
-              placeholder="输入测试问题（支持自然语言任意提问）..."
+              placeholder="输入测试问题，回车发送"
               :disabled="isGenerating"
-              @keyup.enter.exact="handleSend"
+              @keydown.enter.exact.prevent="handleSend"
             />
             <div class="action-btns">
               <el-button size="small" :icon="Delete" @click="clearMessages">清空</el-button>
               <el-button
                 v-if="isGenerating"
-                type="danger"
                 size="small"
                 :icon="VideoPause"
                 @click="stopGeneration"
               >
-                停止生成
+                停止
               </el-button>
               <el-button
                 v-else
@@ -405,91 +397,87 @@ onUnmounted(() => {
                 :icon="Position"
                 @click="handleSend"
               >
-                发送提问
+                发送
               </el-button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 右侧：Debug Inspector 透视看板 -->
+      <!-- 右侧：调用详情 -->
       <div class="debug-panel">
         <el-card shadow="never" class="inspector-card">
           <template #header>
-            <div class="card-header">
-              <div class="title-wrap">
-                <el-icon :size="18"><Cpu /></el-icon>
-                <span>调试透视窗 (Debug Inspector)</span>
-              </div>
-              <el-tag :type="isGenerating ? 'danger' : 'success'" size="small">
-                {{ isGenerating ? '正在流式接收' : '空闲待命' }}
-              </el-tag>
+            <div class="card-head">
+              <span class="card-title">调用详情</span>
+              <span class="card-extra">
+                <span class="gen-state" :class="{ 'is-busy': isGenerating }"></span>
+                {{ isGenerating ? '生成中' : '空闲' }}
+              </span>
             </div>
           </template>
 
-          <!-- 关键性能指标卡片 -->
-          <div class="kpi-metrics-row">
-            <div class="kpi-box">
-              <div class="kpi-label">首字延迟 (TTFT)</div>
-              <div class="kpi-val">{{ debugInfo.ttftMs ? debugInfo.ttftMs + ' ms' : '-' }}</div>
+          <!-- 关键性能指标 -->
+          <div class="kpi-row is-3">
+            <div class="kpi-item">
+              <div class="kpi-label">首字延迟</div>
+              <div class="kpi-value kpi-value-sm">
+                {{ debugInfo.ttftMs ? debugInfo.ttftMs : '-' }}<span v-if="debugInfo.ttftMs" class="kpi-unit">ms</span>
+              </div>
             </div>
-            <div class="kpi-box">
-              <div class="kpi-label">全流程耗时</div>
-              <div class="kpi-val">{{ debugInfo.totalMs ? debugInfo.totalMs + ' ms' : '-' }}</div>
+            <div class="kpi-item">
+              <div class="kpi-label">总耗时</div>
+              <div class="kpi-value kpi-value-sm">
+                {{ debugInfo.totalMs ? debugInfo.totalMs : '-' }}<span v-if="debugInfo.totalMs" class="kpi-unit">ms</span>
+              </div>
             </div>
-            <div class="kpi-box">
-              <div class="kpi-label">当前运行引擎</div>
-              <div class="kpi-val highlight">{{ debugInfo.engine }}</div>
+            <div class="kpi-item">
+              <div class="kpi-label">应答来源</div>
+              <div class="kpi-value kpi-value-sm is-text">{{ debugInfo.engine || '-' }}</div>
             </div>
           </div>
 
-          <!-- Function Calling 调度轨迹 -->
+          <!-- 工具调用轨迹 -->
           <div class="trajectory-section">
             <div class="section-title">
-              <el-icon><Tools /></el-icon>
-              <span>Function Calling 调度轨迹</span>
+              <span>最近一次工具调用</span>
               <el-tag
                 v-if="debugInfo.lastToolCall"
                 size="small"
                 :type="debugInfo.lastToolCall.status === 'SUCCESS' ? 'success' : 'danger'"
               >
-                {{ debugInfo.lastToolCall.status }}
+                {{ debugInfo.lastToolCall.status === 'SUCCESS' ? '成功' : '失败' }}
               </el-tag>
             </div>
 
             <div v-if="debugInfo.lastToolCall" class="trajectory-details">
               <div class="traj-item">
-                <span class="traj-label">触发工具：</span>
-                <span class="traj-val font-mono">{{ getToolLabel(debugInfo.lastToolCall.toolName) }}</span>
+                <span class="traj-label">工具</span>
+                <span class="traj-val mono">{{ getToolLabel(debugInfo.lastToolCall.toolName) }}</span>
               </div>
               <div v-if="debugInfo.lastToolCall.executionTimeMs" class="traj-item">
-                <span class="traj-label">执行耗时：</span>
-                <span class="traj-val font-green">{{ debugInfo.lastToolCall.executionTimeMs }} ms</span>
+                <span class="traj-label">耗时</span>
+                <span class="traj-val">{{ debugInfo.lastToolCall.executionTimeMs }} ms</span>
               </div>
-              <div class="traj-item">
-                <span class="traj-label">大模型下发入参 (Arguments)：</span>
+              <div class="traj-item is-block">
+                <span class="traj-label">模型传入参数</span>
                 <pre class="json-code">{{ debugInfo.lastToolCall.arguments || '{}' }}</pre>
               </div>
-              <div class="traj-item">
-                <span class="traj-label">后端返回业务事实 (Fact JSON)：</span>
-                <pre class="json-code fact-json">{{ debugInfo.lastToolCall.resultFactJson || '暂无数据' }}</pre>
+              <div class="traj-item is-block">
+                <span class="traj-label">后端返回数据</span>
+                <pre class="json-code">{{ debugInfo.lastToolCall.resultFactJson || '暂无数据' }}</pre>
               </div>
             </div>
 
             <div v-else class="empty-trajectory">
-              <el-empty description="当前轮次未触发工具调用（尚未提问或大模型直接解答）" :image-size="70" />
+              <el-empty description="本轮对话没有调用工具" :image-size="60" />
             </div>
           </div>
 
-          <!-- IDOR 安全防护栏 -->
-          <div class="security-guard-box">
-            <div class="sec-title">
-              <el-icon><CircleCheck /></el-icon>
-              <span>IDOR 越权攻击防御 (Session Enforced)</span>
-            </div>
-            <p class="sec-desc">
-              已启用严格会话身份注水机制：在 Tools OpenAPI Schema 中完全屏蔽 studentId 暴露，后端以经过鉴权的 Sa-Token 会话为唯一事实源，彻底杜绝越权访问其他学生数据。
-            </p>
+          <!-- 身份隔离说明 -->
+          <div class="guard-note">
+            <el-icon><CircleCheck /></el-icon>
+            <span>学生身份由登录会话决定，模型无法指定或修改，工具只能读到当前会话学生本人的数据。</span>
           </div>
         </el-card>
       </div>
@@ -498,36 +486,10 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.ai-simulator-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.page-header {
-  background: #ffffff;
-  padding: 16px 20px;
-  border-radius: 8px;
-  border: 1px solid var(--app-border);
-}
-
-.page-title {
-  margin: 0 0 6px 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--app-text-1);
-}
-
-.page-desc {
-  margin: 0;
-  font-size: 13px;
-  color: var(--app-text-2);
-}
-
 .workbench-layout {
   display: grid;
-  grid-template-columns: 480px 1fr;
-  gap: 16px;
+  grid-template-columns: 460px minmax(0, 1fr);
+  gap: var(--app-space-4);
   align-items: start;
 }
 
@@ -537,83 +499,79 @@ onUnmounted(() => {
   }
 }
 
-/* 手机交互区 */
+/* ---------- 左侧：对话区 ---------- */
 .phone-panel {
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid var(--app-border);
-  padding: 16px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+  background: var(--app-surface);
+  border-radius: var(--app-radius-md);
+  border: 1px solid var(--app-border-light);
+  padding: var(--app-space-4);
 }
 
 .phone-shell {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--app-space-3);
 }
 
 .sim-identity-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  background: var(--app-fill);
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--app-border);
+  gap: var(--app-space-2);
 }
 
 .bar-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--app-text-2);
-  margin-right: 8px;
+  font-size: var(--app-font-sm);
+  color: var(--app-text-3);
 }
 
 .phone-chat-body {
-  height: 480px;
+  height: 460px;
   overflow-y: auto;
-  background: var(--app-border-lighter);
-  border-radius: 8px;
-  padding: 14px;
+  background: var(--app-bg);
+  border-radius: var(--app-radius-md);
+  padding: var(--app-space-4);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--app-space-4);
 }
 
 .chat-bubble-row {
   display: flex;
-  gap: 10px;
+  gap: var(--app-space-2);
 }
 
 .chat-bubble-row.user {
   flex-direction: row-reverse;
 }
 
+/* 头像：纯色，不用渐变。助手用描边区分身份 */
 .avatar-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--app-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: var(--app-font-xs);
   flex-shrink: 0;
 }
 
 .avatar-icon.user {
-  background: linear-gradient(135deg, var(--app-color-primary), var(--app-color-primary));
-  color: #ffffff;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
 }
 
 .avatar-icon.assistant {
-  background: linear-gradient(135deg, var(--app-color-success), var(--app-color-success));
-  color: #ffffff;
+  background: var(--app-surface);
+  color: var(--app-text-2);
+  border: 1px solid var(--app-border);
 }
 
 .avatar-svg {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
 }
 
 .bubble-content-wrap {
@@ -621,14 +579,16 @@ onUnmounted(() => {
   flex-direction: column;
   max-width: 82%;
   gap: 4px;
+  min-width: 0;
 }
 
 .chat-bubble-row.user .bubble-content-wrap {
   align-items: flex-end;
 }
 
-.source-tag {
-  margin-bottom: 2px;
+.source-label {
+  font-size: var(--app-font-xs);
+  color: var(--app-text-4);
 }
 
 .tool-call-banner {
@@ -636,48 +596,51 @@ onUnmounted(() => {
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  background: var(--el-color-warning-light-9);
-  border: 1px solid var(--el-color-warning-light-5);
-  border-radius: 8px;
-  font-size: 11px;
-  color: var(--app-color-warning);
-}
-
-.tc-time {
-  background: #ffffff;
-  padding: 1px 4px;
-  border-radius: 4px;
-  font-weight: 600;
-}
-
-.bubble-text {
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-
-.bubble-text.user {
-  background: var(--app-color-primary);
-  color: #ffffff;
-  border-bottom-right-radius: 2px;
-}
-
-.bubble-text.assistant {
-  background: #ffffff;
-  color: var(--app-text-1);
+  background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-bottom-left-radius: 2px;
-}
-
-.msg-timestamp {
-  font-size: 11px;
+  border-radius: var(--app-radius-sm);
+  font-size: var(--app-font-xs);
   color: var(--app-text-3);
 }
 
-/* 快捷测试指令条 */
+.tool-call-banner b {
+  color: var(--app-text-1);
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.tc-time {
+  color: var(--app-text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.bubble-text {
+  padding: 10px 12px;
+  border-radius: var(--app-radius-md);
+  font-size: var(--app-font-sm);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bubble-text.user {
+  background: var(--app-primary);
+  color: var(--app-surface);
+}
+
+.bubble-text.assistant {
+  background: var(--app-surface);
+  color: var(--app-text-1);
+  border: 1px solid var(--app-border);
+}
+
+.msg-timestamp {
+  font-size: var(--app-font-xs);
+  color: var(--app-text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 快捷提问 */
 .quick-chips-bar {
   display: flex;
   flex-wrap: wrap;
@@ -686,220 +649,202 @@ onUnmounted(() => {
 }
 
 .chips-title {
-  font-size: 12px;
-  color: var(--app-text-2);
-  font-weight: 600;
+  font-size: var(--app-font-xs);
+  color: var(--app-text-3);
+  margin-right: 2px;
 }
 
 .chip {
+  padding: 4px 10px;
+  font-size: var(--app-font-xs);
+  color: var(--app-text-2);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-pill);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
 }
 
 .chip:hover {
-  transform: translateY(-1px);
-  filter: brightness(0.95);
+  border-color: var(--app-primary-border);
+  color: var(--app-primary);
+  background: var(--app-primary-soft);
 }
 
 .input-action-bar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--app-space-2);
 }
 
 .action-btns {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--app-space-2);
 }
 
-/* 右侧 Debug Inspector */
+/* 确认卡片预览 */
+.action-preview-card {
+  margin-top: 6px;
+  padding: var(--app-space-3);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ap-head {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+}
+
+.ap-kind {
+  font-size: var(--app-font-xs);
+  color: var(--app-primary);
+  background: var(--app-primary-soft);
+  border-radius: var(--app-radius-sm);
+  padding: 1px 6px;
+}
+
+.ap-title {
+  font-size: var(--app-font-sm);
+  font-weight: 600;
+  color: var(--app-text-1);
+}
+
+.ap-summary {
+  font-size: var(--app-font-xs);
+  color: var(--app-text-2);
+  line-height: 1.6;
+}
+
+.ap-note {
+  font-size: var(--app-font-xs);
+  color: var(--app-text-4);
+}
+
+/* ---------- 右侧：调用详情 ---------- */
 .debug-panel {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .inspector-card {
-  border-radius: 12px;
-  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  border: 1px solid var(--app-border-light);
 }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.gen-state {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--app-text-4);
+  display: inline-block;
 }
 
-.title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--app-text-1);
+.gen-state.is-busy {
+  background: var(--app-primary);
 }
 
-.kpi-metrics-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
+/* KPI 数值在此页要小一号：三格并排，宽度有限 */
+.kpi-value-sm {
+  font-size: var(--app-font-lg);
+  margin-top: 6px;
 }
 
-.kpi-box {
-  background: var(--app-fill);
-  border: 1px solid var(--app-border);
-  padding: 12px;
-  border-radius: 8px;
-  text-align: center;
-}
-
-.kpi-label {
-  font-size: 12px;
-  color: var(--app-text-2);
-  margin-bottom: 4px;
-}
-
-.kpi-val {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--app-text-1);
-}
-
-.kpi-val.highlight {
-  font-size: 13px;
-  color: var(--app-color-primary);
+.kpi-value-sm.is-text {
+  font-size: var(--app-font-base);
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .trajectory-section {
-  background: var(--app-fill);
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  padding: 14px;
-  margin-bottom: 16px;
+  margin-top: var(--app-space-4);
+  padding-top: var(--app-space-4);
+  border-top: 1px solid var(--app-border-light);
 }
 
 .section-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
+  justify-content: space-between;
+  gap: var(--app-space-2);
+  font-size: var(--app-font-base);
+  font-weight: 600;
   color: var(--app-text-1);
-  margin-bottom: 12px;
+  margin-bottom: var(--app-space-3);
 }
 
 .trajectory-details {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--app-space-3);
 }
 
 .traj-item {
   display: flex;
+  align-items: baseline;
+  gap: var(--app-space-3);
+}
+
+.traj-item.is-block {
   flex-direction: column;
-  gap: 4px;
+  align-items: stretch;
+  gap: 6px;
 }
 
 .traj-label {
-  font-size: 12px;
-  color: var(--app-text-2);
-  font-weight: 600;
+  font-size: var(--app-font-xs);
+  color: var(--app-text-3);
+  flex-shrink: 0;
+  min-width: 48px;
 }
 
 .traj-val {
-  font-size: 13px;
+  font-size: var(--app-font-sm);
   color: var(--app-text-1);
-}
-
-.font-mono {
-  font-family: monospace;
-  font-weight: 600;
-  color: var(--app-color-primary);
-}
-
-.font-green {
-  font-weight: 700;
-  color: var(--app-color-success);
+  font-variant-numeric: tabular-nums;
 }
 
 .json-code {
-  background: var(--app-text-1);
-  color: var(--app-color-primary);
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-family: monospace;
-  font-size: 12px;
-  max-height: 220px;
+  background: var(--app-fill);
+  border: 1px solid var(--app-border-light);
+  color: var(--app-text-2);
+  padding: var(--app-space-3);
+  border-radius: var(--app-radius-sm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--app-font-xs);
+  line-height: 1.6;
+  max-height: 200px;
   overflow-y: auto;
   white-space: pre-wrap;
   word-break: break-all;
   margin: 0;
 }
 
-.fact-json {
-  color: var(--app-color-success);
-}
-
 .empty-trajectory {
-  padding: 20px 0;
+  padding: var(--app-space-4) 0;
 }
 
-.security-guard-box {
-  background: var(--el-color-success-light-9);
-  border: 1px solid var(--el-color-success-light-5);
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.sec-title {
+.guard-note {
+  margin-top: var(--app-space-4);
+  padding-top: var(--app-space-3);
+  border-top: 1px solid var(--app-border-light);
   display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--app-color-success);
-  margin-bottom: 4px;
+  align-items: flex-start;
+  gap: var(--app-space-2);
+  font-size: var(--app-font-xs);
+  color: var(--app-text-3);
+  line-height: 1.6;
 }
 
-.sec-desc {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--app-color-success);
-}
-
-.action-preview-card {
-  margin-top: 8px;
-  padding: 10px 12px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ap-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ap-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--app-text-1);
-}
-
-.ap-summary {
-  font-size: 12px;
-  color: var(--app-text-2);
-  line-height: 1.5;
-}
-
-.ap-note {
-  font-size: 11px;
-  color: #64748b;
+.guard-note .el-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--app-success);
 }
 </style>

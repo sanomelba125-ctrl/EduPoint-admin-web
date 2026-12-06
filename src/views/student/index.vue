@@ -240,7 +240,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="student-management-container">
+  <div class="page">
     <!-- 头部检索过滤区 -->
     <el-card shadow="never" class="filter-card">
       <el-form :inline="true" :model="queryParams" class="filter-form">
@@ -277,7 +277,7 @@ onMounted(() => {
         <el-form-item label="所属学院">
           <el-input
             v-model="queryParams.college"
-            placeholder="学院名称模糊检索"
+            placeholder="输入学院名称"
             clearable
             style="width: 160px;"
             @keyup.enter="handleSearch"
@@ -557,26 +557,23 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.student-management-container {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
+
 
 .filter-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .filter-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--app-space-3);
   position: relative;
 }
 
 .filter-form :deep(.el-form-item) {
   margin-bottom: 0;
-  margin-right: 18px;
+  margin-right: 0;
 }
 
 .filter-right-action {
@@ -584,7 +581,7 @@ onMounted(() => {
 }
 
 .table-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .pagination-wrapper {

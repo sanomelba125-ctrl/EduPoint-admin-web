@@ -84,8 +84,8 @@ const emit = defineEmits<{
 
 <style scoped>
 .rag-status-card {
-  border-radius: 8px;
-  border: 1px solid var(--app-border-lighter);
+  border-radius: var(--app-radius-md);
+  border: 1px solid var(--app-border-light);
 }
 
 .rag-status-card :deep(.el-card__body) {
@@ -119,7 +119,7 @@ const emit = defineEmits<{
 }
 
 .rag-status-metric strong {
-  color: var(--app-color-primary);
+  color: var(--app-primary);
   font-weight: 600;
 }
 
@@ -137,7 +137,7 @@ const emit = defineEmits<{
 .rag-sync-summary {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px dashed var(--app-border-lighter);
+  border-top: 1px dashed var(--app-border-light);
   font-size: 12px;
   color: var(--app-text-2);
 }

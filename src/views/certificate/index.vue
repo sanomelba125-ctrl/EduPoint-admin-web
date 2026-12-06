@@ -1,72 +1,29 @@
 <template>
-  <div class="certificate-container">
+  <div class="page">
     <!-- 顶部概览统计卡片 -->
-    <el-row :gutter="16" class="metrics-row">
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="never" class="metric-card">
-          <div class="metric-inner">
-            <div class="metric-info">
-              <span class="metric-label">已颁发证书总量</span>
-              <div class="metric-value">
-                {{ stats.total }} <span class="metric-unit">份</span>
-              </div>
-            </div>
-            <div class="metric-icon primary">
-              <el-icon :size="24"><Medal /></el-icon>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="never" class="metric-card">
-          <div class="metric-inner">
-            <div class="metric-info">
-              <span class="metric-label">正常有效凭证 (VALID)</span>
-              <div class="metric-value text-success">
-                {{ stats.valid }} <span class="metric-unit">份</span>
-              </div>
-            </div>
-            <div class="metric-icon success">
-              <el-icon :size="24"><CircleCheck /></el-icon>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="never" class="metric-card">
-          <div class="metric-inner">
-            <div class="metric-info">
-              <span class="metric-label">累计防伪核验次数</span>
-              <div class="metric-value text-primary">
-                {{ stats.verifications }} <span class="metric-unit">次</span>
-              </div>
-            </div>
-            <div class="metric-icon warning">
-              <el-icon :size="24"><Search /></el-icon>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="never" class="metric-card">
-          <div class="metric-inner">
-            <div class="metric-info">
-              <span class="metric-label">已吊销作废 (REVOKED)</span>
-              <div class="metric-value text-danger">
-                {{ stats.revoked }} <span class="metric-unit">份</span>
-              </div>
-            </div>
-            <div class="metric-icon danger">
-              <el-icon :size="24"><CircleClose /></el-icon>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <!-- 顶部指标 -->
+    <div class="kpi-row">
+      <div class="kpi-item">
+        <div class="kpi-label">已颁发证书</div>
+        <div class="kpi-value">{{ stats.total }}<span class="kpi-unit">份</span></div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">有效</div>
+        <div class="kpi-value">{{ stats.valid }}<span class="kpi-unit">份</span></div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">累计核验</div>
+        <div class="kpi-value">{{ stats.verifications }}<span class="kpi-unit">次</span></div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">已撤销</div>
+        <div class="kpi-value">{{ stats.revoked }}<span class="kpi-unit">份</span></div>
+      </div>
+    </div>
 
     <!-- 搜索筛选区 -->
     <el-card shadow="never" class="search-card">
-      <el-form ref="queryFormRef" :model="queryParams" :inline="true" label-width="84px">
+      <el-form ref="queryFormRef" :model="queryParams" :inline="true" class="filter-form" label-width="84px">
         <el-form-item label="证书编号">
           <el-input
             v-model="queryParams.certificateNo"
@@ -111,8 +68,8 @@
             style="width: 130px"
           >
             <el-option label="全部" value="" />
-            <el-option label="有效 (VALID)" :value="1" />
-            <el-option label="已撤销 (REVOKED)" :value="2" />
+            <el-option label="有效" :value="1" />
+            <el-option label="已撤销" :value="2" />
             <el-option label="已过期 (EXPIRED)" :value="3" />
           </el-select>
         </el-form-item>
@@ -120,7 +77,7 @@
           <el-button type="primary" :icon="Search" @click="handleSearch">查询</el-button>
           <el-button :icon="Refresh" @click="handleReset">重置</el-button>
           <el-button type="success" :icon="Check" plain @click="openQuickVerifyModal">
-            防伪快速核验
+            核验证书
           </el-button>
         </el-form-item>
       </el-form>
@@ -182,7 +139,7 @@
         <el-table-column label="凭证状态" width="100" align="center">
           <template #default="{ row }">
             <el-tag v-if="row.status === 1" type="success" effect="dark" size="small">
-              有效 VALID
+              有效
             </el-tag>
             <el-tooltip
               v-else-if="row.status === 2"
@@ -190,7 +147,7 @@
               placement="top"
             >
               <el-tag type="danger" effect="dark" size="small" style="cursor: pointer;">
-                已撤销 REVOKED
+                已撤销
               </el-tag>
             </el-tooltip>
             <el-tag v-else-if="row.status === 3" type="info" effect="plain" size="small">
@@ -299,11 +256,11 @@
 
         <!-- 矢量电子公章 SVG -->
         <svg class="cert-seal-svg" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="46" fill="none" stroke="#dc2626" stroke-width="2.5" />
-          <circle cx="50" cy="50" r="41" fill="none" stroke="#dc2626" stroke-width="1" stroke-dasharray="2 2" />
-          <polygon points="50,22 53,30 62,30 55,35 58,44 50,38 42,44 45,35 38,30 47,30" fill="#dc2626" />
-          <text x="50" y="66" font-size="9" font-weight="bold" fill="#dc2626" text-anchor="middle">校团委学工部</text>
-          <text x="50" y="77" font-size="8" fill="#dc2626" text-anchor="middle">防伪电子公章</text>
+          <circle cx="50" cy="50" r="46" fill="none" stroke="var(--app-danger)" stroke-width="2.5" />
+          <circle cx="50" cy="50" r="41" fill="none" stroke="var(--app-danger)" stroke-width="1" stroke-dasharray="2 2" />
+          <polygon points="50,22 53,30 62,30 55,35 58,44 50,38 42,44 45,35 38,30 47,30" fill="var(--app-danger)" />
+          <text x="50" y="66" font-size="9" font-weight="bold" fill="var(--app-danger)" text-anchor="middle">校团委学工部</text>
+          <text x="50" y="77" font-size="8" fill="var(--app-danger)" text-anchor="middle">防伪电子公章</text>
         </svg>
       </div>
 
@@ -328,7 +285,7 @@
       <el-alert
         title="撤销警告"
         type="error"
-        description="证书一旦撤销，其状态将变为“已作废撤销 (REVOKED)”，公开核验页面将同步公示作废原因，且学生不可再下载原证书文件！"
+        description="撤销后证书将标记为已撤销，公开核验页会显示作废原因，学生也无法再下载证书。"
         show-icon
         :closable="false"
         style="margin-bottom: 16px;"
@@ -437,18 +394,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import QrcodeVue from 'qrcode.vue'
-import {
-  Search,
-  Refresh,
-  Medal,
-  CircleCheck,
-  CircleClose,
-  View,
-  Checked,
-  Delete,
-  Printer,
-  Check
-} from '@element-plus/icons-vue'
+import { Search, Refresh, CircleCheck, CircleClose, View, Checked, Delete, Printer, Check } from '@element-plus/icons-vue'
 import {
   getCertificateListApi,
   getCertificateMetricsApi,
@@ -694,87 +640,34 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.certificate-container {
-  padding: 16px;
-  background-color: var(--app-fill);
-  min-height: calc(100vh - 84px);
-}
 
-.metrics-row {
-  margin-bottom: 16px;
-}
-
-.metric-card {
-  border-radius: 8px;
-  border: 1px solid var(--app-border);
-}
-
-.metric-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.metric-label {
-  font-size: 13px;
-  color: var(--app-text-2);
-  margin-bottom: 4px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--app-text-1);
-}
-
-.metric-unit {
-  font-size: 12px;
-  font-weight: normal;
-  color: var(--app-text-3);
-  margin-left: 2px;
-}
 
 .text-primary {
-  color: var(--app-color-primary) !important;
+  color: var(--app-primary) !important;
 }
 .text-success {
-  color: var(--app-color-success) !important;
+  color: var(--app-success) !important;
 }
 .text-danger {
-  color: var(--app-color-danger) !important;
-}
-
-.metric-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.metric-icon.primary {
-  background: var(--el-color-primary-light-9);
-  color: var(--app-color-primary);
-}
-.metric-icon.success {
-  background: var(--el-color-success-light-9);
-  color: var(--app-color-success);
-}
-.metric-icon.warning {
-  background: var(--el-color-warning-light-9);
-  color: var(--app-color-warning);
-}
-.metric-icon.danger {
-  background: var(--el-color-danger-light-9);
-  color: var(--app-color-danger);
+  color: var(--app-danger) !important;
 }
 
 .search-card,
 .table-card {
-  border-radius: 8px;
-  margin-bottom: 16px;
+  border-radius: var(--app-radius-md);
   border: 1px solid var(--app-border);
+}
+
+.filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-3);
+}
+
+.filter-form :deep(.el-form-item) {
+  margin-bottom: 0;
+  margin-right: 0;
 }
 
 .table-header-bar {
@@ -785,7 +678,7 @@ onMounted(() => {
 }
 
 .table-title {
-  font-size: 16px;
+  font-size: var(--app-font-lg);
   font-weight: 600;
   color: var(--app-text-1);
   display: flex;
@@ -797,7 +690,7 @@ onMounted(() => {
   font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
   font-weight: 600;
   font-size: 12px;
-  color: var(--app-color-primary);
+  color: var(--app-primary);
   background: var(--el-color-primary-light-9);
   border: 1px solid var(--el-color-primary-light-8);
   padding: 3px 8px;
@@ -815,7 +708,7 @@ onMounted(() => {
 }
 
 .student-info-cell .no {
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   color: var(--app-text-3);
   font-family: monospace;
 }
@@ -833,8 +726,8 @@ onMounted(() => {
 /* 证书大图预览模拟纸质画幅 */
 .cert-paper-card {
   background: #fffdfa;
-  border: 5px double #b45309;
-  border-radius: 8px;
+  border: 5px double var(--app-bronze);
+  border-radius: var(--app-radius-md);
   padding: 28px 24px;
   text-align: center;
   position: relative;
@@ -857,24 +750,24 @@ onMounted(() => {
 }
 
 .cert-sub-header {
-  font-size: 10px;
-  color: #78350f;
+  font-size: var(--app-font-xs);
+  color: var(--app-bronze);
   letter-spacing: 2px;
   text-transform: uppercase;
   margin-bottom: 4px;
 }
 
 .cert-main-title {
-  font-size: 22px;
+  font-size: var(--app-font-xl);
   font-weight: 800;
-  color: #b45309;
+  color: var(--app-bronze);
   letter-spacing: 6px;
   margin-bottom: 4px;
 }
 
 .cert-en-title {
-  font-size: 10px;
-  color: #78350f;
+  font-size: var(--app-font-xs);
+  color: var(--app-bronze);
   letter-spacing: 1px;
   margin-bottom: 20px;
 }
@@ -889,9 +782,9 @@ onMounted(() => {
 }
 
 .cert-highlight-name {
-  font-size: 16px;
+  font-size: var(--app-font-lg);
   color: var(--app-text-1);
-  border-bottom: 1.5px solid #b45309;
+  border-bottom: 1.5px solid var(--app-bronze);
   padding: 0 4px;
 }
 
@@ -912,18 +805,18 @@ onMounted(() => {
 
 .cert-meta-left {
   text-align: left;
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   color: var(--app-text-2);
   font-family: monospace;
 }
 
 .cert-meta-left .mono-code {
-  color: var(--app-color-primary);
+  color: var(--app-primary);
   font-weight: 600;
 }
 
 .cert-revoked-warning {
-  color: var(--app-color-danger);
+  color: var(--app-danger);
   font-weight: 600;
   margin-top: 4px;
 }
@@ -939,7 +832,7 @@ onMounted(() => {
 }
 
 .cert-meta-right .issue-date {
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   color: var(--app-text-2);
   margin-top: 2px;
 }
@@ -956,43 +849,43 @@ onMounted(() => {
 }
 
 .revoke-summary {
-  background: var(--el-color-danger-light-9);
-  border: 1px solid var(--el-color-danger-light-9);
+  background: var(--app-danger-soft);
+  border: 1px solid var(--app-danger-border);
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   font-size: 13px;
   line-height: 1.8;
   color: var(--app-text-2);
 }
 
 .verify-result-box {
-  border: 1px solid var(--app-color-success);
-  background: var(--el-color-success-light-9);
-  border-radius: 8px;
+  border: 1px solid var(--app-success);
+  background: var(--app-success-soft);
+  border-radius: var(--app-radius-md);
   padding: 16px;
   margin-top: 12px;
 }
 
 .verify-result-box.revoked {
-  border-color: var(--app-color-danger);
-  background: var(--el-color-danger-light-9);
+  border-color: var(--app-danger);
+  background: var(--app-danger-soft);
 }
 
 .verify-status-banner {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: var(--app-font-lg);
   font-weight: 700;
-  color: var(--app-color-success);
+  color: var(--app-success);
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px dashed rgba(103, 194, 58, 0.3);
+  border-bottom: 1px dashed var(--app-success-border);
 }
 
 .verify-result-box.revoked .verify-status-banner {
-  color: var(--app-color-danger);
-  border-bottom-color: rgba(245, 108, 108, 0.3);
+  color: var(--app-danger);
+  border-bottom-color: var(--app-danger-border);
 }
 
 .verify-details {
@@ -1015,7 +908,7 @@ onMounted(() => {
 }
 
 .verify-row.time {
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   color: var(--app-text-3);
   margin-top: 6px;
 }
@@ -1029,7 +922,7 @@ onMounted(() => {
 }
 
 .cert-qrcode {
-  background: #ffffff;
+  background: var(--app-surface);
   padding: 4px;
   border: 1px solid var(--app-border);
   border-radius: 4px;
@@ -1037,8 +930,8 @@ onMounted(() => {
 }
 
 .qr-hint {
-  font-size: 10px;
-  color: #78350f;
+  font-size: var(--app-font-xs);
+  color: var(--app-bronze);
   font-weight: 600;
   letter-spacing: 0.5px;
 }
@@ -1057,7 +950,7 @@ onMounted(() => {
     top: 0;
     width: 100%;
     margin: 0;
-    border: 5px double #b45309;
+    border: 5px double var(--app-bronze);
     box-shadow: none;
   }
 }

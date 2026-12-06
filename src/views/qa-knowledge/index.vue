@@ -3,19 +3,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import {
-  Search,
-  Refresh,
-  Plus,
-  Edit,
-  Delete,
-  View,
-  ChatDotRound,
-  Cpu,
-  CollectionTag,
-  CircleCheck,
-  Check
-} from '@element-plus/icons-vue'
+import { Search, Refresh, Plus, Edit, Delete, View, Cpu } from '@element-plus/icons-vue'
 import {
   getQaKnowledgePage,
   createQaKnowledge,
@@ -307,67 +295,22 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="qa-knowledge-page">
-    <!-- 顶部 KPI 概览卡片 -->
-    <el-row :gutter="16" class="stats-row">
-      <el-col :xs="12" :sm="6" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon-wrapper bg-blue">
-              <el-icon :size="24"><ChatDotRound /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-title">知识库问答总数</div>
-              <div class="stat-value text-blue">{{ total }} 条</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="12" :sm="6" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon-wrapper bg-green">
-              <el-icon :size="24"><CircleCheck /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-title">当页启用规则</div>
-              <div class="stat-value text-green">{{ activeCount }} 条</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="12" :sm="6" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon-wrapper bg-orange">
-              <el-icon :size="24"><View /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-title">当页咨询查阅热度</div>
-              <div class="stat-value text-orange">{{ totalConsultations }} 次</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="12" :sm="6" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon-wrapper bg-purple">
-              <el-icon :size="24"><Cpu /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-title">AI 服务运行引擎</div>
-              <div class="stat-value text-purple font-sm">
-                双通道保障 (RAG+流式)
-              </div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+  <div class="page">
+    <!-- 顶部指标 -->
+    <div class="kpi-row is-3">
+      <div class="kpi-item">
+        <div class="kpi-label">问答条目</div>
+        <div class="kpi-value">{{ total }}<span class="kpi-unit">条</span></div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">本页启用中</div>
+        <div class="kpi-value">{{ activeCount }}<span class="kpi-unit">条</span></div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">本页累计查阅</div>
+        <div class="kpi-value">{{ totalConsultations }}<span class="kpi-unit">次</span></div>
+      </div>
+    </div>
 
     <!-- 向量检索索引状态与运维操作条 -->
     <RagIndexStatusBar
@@ -428,8 +371,8 @@ onMounted(() => {
         </el-form-item>
 
         <div class="filter-right">
-          <el-button type="success" :icon="Cpu" @click="goToAiSimulator">AI 对话模拟器</el-button>
-          <el-button type="primary" :icon="Plus" @click="openCreateDialog">新增问答条目</el-button>
+          <el-button :icon="Cpu" @click="goToAiSimulator">AI 对话测试</el-button>
+          <el-button type="primary" :icon="Plus" @click="openCreateDialog">新增问答</el-button>
         </div>
       </el-form>
     </el-card>
@@ -438,7 +381,7 @@ onMounted(() => {
     <el-card shadow="never" class="table-card">
       <el-table
         v-loading="loading"
-        max-height="calc(100vh - 496px)"
+        max-height="max(300px, 100vh - 496px)"
         :data="knowledgeList"
         stripe
         style="width: 100%"
@@ -514,8 +457,7 @@ onMounted(() => {
           <template #default="{ row }">
             <el-switch
               :model-value="row.status === 1"
-              active-color="var(--app-color-success)"
-              inactive-color="var(--app-border)"
+              style="--el-switch-on-color: var(--app-success); --el-switch-off-color: var(--app-border);"
               @change="handleToggleStatus(row)"
             />
           </template>
@@ -601,9 +543,9 @@ onMounted(() => {
         <el-form-item label="检索关键词" prop="keywords">
           <el-input
             v-model="formData.keywords"
-            placeholder="多个关键词以英文逗号分隔，例如：积分, 获得, 打卡, 兑换"
+            placeholder="多个关键词用英文逗号分隔，例如：积分, 获得, 打卡, 兑换"
           />
-          <div class="form-tip">关键词可大幅提高学生提问时的精准匹配权重。</div>
+          <div class="form-tip">学生提问命中关键词时，这条解答的匹配优先级更高。</div>
         </el-form-item>
 
         <el-row :gutter="16">
@@ -639,24 +581,18 @@ onMounted(() => {
       </template>
     </el-dialog>
 
-    <!-- 学生端移动交互效果模拟预览弹窗 -->
+    <!-- 学生端提问效果预览 -->
     <el-dialog
       v-model="previewVisible"
-      title="AI 客服提问交互效果真机模拟"
+      title="学生端提问效果预览"
       width="520px"
       append-to-body
       destroy-on-close
     >
       <div v-if="previewRecord" class="chat-preview-container">
         <div class="preview-meta-bar">
-          <span class="meta-tag">
-            <el-icon><CollectionTag /></el-icon>
-            {{ getCategoryLabel(previewRecord.category) }}
-          </span>
-          <span class="meta-view">
-            <el-icon><View /></el-icon>
-            查阅量: {{ previewRecord.viewCount }} 次
-          </span>
+          <span class="meta-tag">{{ getCategoryLabel(previewRecord.category) }}</span>
+          <span class="meta-view">查阅 {{ previewRecord.viewCount }} 次</span>
         </div>
 
         <div class="chat-mockup-body">
@@ -675,10 +611,8 @@ onMounted(() => {
             </div>
             <div class="ai-bubble-box">
               <div class="bubble-header">
-                <span class="ai-name">智能客服小智</span>
-                <span class="authority-badge">
-                  <el-icon><Check /></el-icon> 知识库官方解答
-                </span>
+                <span class="ai-name">校园助手</span>
+                <span class="authority-badge">来自知识库</span>
               </div>
               <div class="bubble-content">
                 {{ previewRecord.answer }}
@@ -689,17 +623,17 @@ onMounted(() => {
 
         <div class="preview-footer-info">
           <div class="info-item">
-            <span class="label">检索关键词：</span>
+            <span class="label">检索关键词</span>
             <span class="value">{{ previewRecord.keywords || '无' }}</span>
           </div>
           <div class="info-item">
-            <span class="label">最后更新：</span>
+            <span class="label">最后更新</span>
             <span class="value">{{ formatTime(previewRecord.updateTime) }}</span>
           </div>
         </div>
       </div>
       <template #footer>
-        <el-button type="primary" @click="previewVisible = false">关闭预览</el-button>
+        <el-button @click="previewVisible = false">关闭</el-button>
       </template>
     </el-dialog>
 
@@ -707,134 +641,49 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.qa-knowledge-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* KPI 概览卡片 */
-.stats-row {
-  margin-bottom: 0;
-}
-
-.stat-card {
-  border-radius: 8px;
-  border: 1px solid var(--app-border-lighter);
-  transition: all 0.3s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.stat-icon-wrapper {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.bg-blue {
-  background: linear-gradient(135deg, var(--app-color-primary), var(--app-color-primary));
-}
-
-.bg-green {
-  background: linear-gradient(135deg, var(--app-color-success), var(--app-color-success));
-}
-
-.bg-orange {
-  background: linear-gradient(135deg, var(--app-color-warning), var(--app-color-warning));
-}
-
-.bg-purple {
-  background: linear-gradient(135deg, var(--app-accent-purple-light), var(--app-accent-purple-dark));
-}
-
-.stat-info {
-  overflow: hidden;
-}
-
-.stat-title {
-  font-size: 13px;
-  color: var(--app-text-2);
-  margin-bottom: 4px;
-}
-
-.stat-value {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.text-blue {
-  color: var(--app-color-primary);
-}
-
-.text-green {
-  color: var(--app-color-success);
-}
-
-.text-orange {
-  color: var(--app-color-warning);
-}
-
-.text-purple {
-  color: var(--app-accent-purple);
-}
-
-.font-sm {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-/* 过滤与操作栏 */
+/* 筛选区 */
 .filter-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .filter-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--app-space-3);
+}
+
+.filter-form :deep(.el-form-item) {
+  margin-bottom: 0;
+  margin-right: 0;
 }
 
 .filter-right {
   margin-left: auto;
+  display: flex;
+  gap: var(--app-space-2);
 }
 
-/* 列表表格 */
+/* 表格 */
 .table-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .qa-code {
-  font-family: monospace;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--app-text-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--app-font-xs);
+  color: var(--app-text-3);
 }
 
 .question-title {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--app-text-1);
-  font-size: 14px;
+  font-size: var(--app-font-sm);
 }
 
 .answer-text {
-  font-size: 13px;
-  color: var(--app-text-2);
+  font-size: var(--app-font-sm);
+  color: var(--app-text-3);
   line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -851,86 +700,75 @@ onMounted(() => {
 }
 
 .keyword-tag {
-  border-radius: 4px;
-  color: var(--app-text-2);
+  border-radius: var(--app-radius-sm);
+  color: var(--app-text-3);
 }
 
 .empty-text {
-  color: var(--app-text-3);
-  font-size: 13px;
+  color: var(--app-text-4);
+  font-size: var(--app-font-sm);
 }
 
 .view-count-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
-  color: var(--app-color-warning);
-  font-weight: 600;
+  font-size: var(--app-font-sm);
+  color: var(--app-text-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .view-icon {
   font-size: 14px;
+  color: var(--app-text-4);
 }
 
 .pagination-wrapper {
-  margin-top: 16px;
+  margin-top: var(--app-space-4);
   display: flex;
   justify-content: flex-end;
 }
 
 .form-tip {
-  font-size: 12px;
+  margin-top: var(--app-space-1);
+  font-size: var(--app-font-xs);
   color: var(--app-text-3);
-  margin-top: 4px;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
-/* 模拟真机聊天预览卡片 */
+/* ---------- 学生端提问效果预览 ---------- */
 .chat-preview-container {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--app-space-4);
 }
 
 .preview-meta-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 12px;
-  background: var(--app-fill);
-  border-radius: 8px;
-  font-size: 13px;
+  font-size: var(--app-font-xs);
+  color: var(--app-text-3);
 }
 
 .meta-tag {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  color: var(--app-color-primary);
-}
-
-.meta-view {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  font-weight: 500;
   color: var(--app-text-2);
 }
 
 .chat-mockup-body {
-  background: var(--app-border-lighter);
-  border-radius: 12px;
-  padding: 16px;
+  background: var(--app-bg);
+  border-radius: var(--app-radius-md);
+  padding: var(--app-space-4);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--app-space-4);
   min-height: 180px;
 }
 
 .mockup-row {
   display: flex;
-  gap: 10px;
+  gap: var(--app-space-2);
 }
 
 .user-row {
@@ -942,92 +780,93 @@ onMounted(() => {
 }
 
 .avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--app-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: var(--app-font-xs);
   font-weight: 600;
   flex-shrink: 0;
 }
 
 .user-avatar {
-  background: linear-gradient(135deg, var(--app-color-primary), var(--app-color-primary));
-  color: #ffffff;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
 }
 
 .ai-avatar {
-  background: linear-gradient(135deg, var(--app-color-success), var(--app-color-success));
-  color: #ffffff;
-  font-size: 16px;
+  background: var(--app-surface);
+  color: var(--app-text-2);
+  border: 1px solid var(--app-border);
+  font-size: var(--app-font-lg);
 }
 
 .user-bubble {
-  background: linear-gradient(135deg, var(--app-color-primary), var(--app-color-primary));
-  color: #ffffff;
-  padding: 10px 14px;
-  border-radius: 12px 2px 12px 12px;
+  background: var(--app-primary);
+  color: var(--app-surface);
+  padding: 10px 12px;
+  border-radius: var(--app-radius-md);
   max-width: 80%;
-  font-size: 14px;
-  line-height: 1.5;
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+  font-size: var(--app-font-sm);
+  line-height: 1.6;
 }
 
 .ai-bubble-box {
-  background: #ffffff;
-  border-radius: 2px 12px 12px 12px;
-  padding: 12px 14px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  padding: var(--app-space-3);
   max-width: 85%;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .bubble-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--app-space-2);
   margin-bottom: 6px;
 }
 
 .ai-name {
-  font-size: 13px;
+  font-size: var(--app-font-xs);
   font-weight: 600;
   color: var(--app-text-1);
 }
 
 .authority-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  color: var(--app-color-success);
-  background: var(--el-color-success-light-9);
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-weight: 500;
+  font-size: var(--app-font-xs);
+  color: var(--app-text-3);
 }
 
 .bubble-content {
-  font-size: 13px;
+  font-size: var(--app-font-sm);
   color: var(--app-text-2);
-  line-height: 1.6;
+  line-height: 1.65;
   white-space: pre-wrap;
 }
 
 .preview-footer-info {
-  border-top: 1px dashed var(--app-border);
-  padding-top: 12px;
+  border-top: 1px solid var(--app-border-light);
+  padding-top: var(--app-space-3);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--app-text-2);
+  gap: 6px;
+  font-size: var(--app-font-xs);
+}
+
+.preview-footer-info .info-item {
+  display: flex;
+  gap: var(--app-space-3);
 }
 
 .preview-footer-info .label {
-  font-weight: 600;
-  color: var(--app-text-2);
+  color: var(--app-text-3);
+  min-width: 64px;
+  flex-shrink: 0;
 }
 
+.preview-footer-info .value {
+  color: var(--app-text-2);
+}
 </style>
