@@ -119,7 +119,7 @@ const handleUpload = async (options: any) => {
       />
       <div class="url-tip">
         <span v-if="model" class="qiniu-status">
-          <el-icon color="var(--app-color-success)"><Check /></el-icon> 七牛云存储地址就绪
+          <el-icon color="var(--app-success)"><Check /></el-icon> 七牛云存储地址就绪
           <el-button link type="danger" size="small" style="margin-left: 8px;" @click="model = ''">
             清空
           </el-button>
@@ -146,7 +146,7 @@ const handleUpload = async (options: any) => {
 
 .preview-box {
   position: relative;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   overflow: hidden;
   border: 1px solid var(--el-border-color);
   cursor: pointer;
@@ -167,13 +167,13 @@ const handleUpload = async (options: any) => {
   position: absolute;
   inset: 0;
   background-color: rgba(0, 0, 0, 0.55);
-  color: #ffffff;
+  color: var(--app-surface);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -184,7 +184,7 @@ const handleUpload = async (options: any) => {
 
 .placeholder-box {
   border: 1.5px dashed var(--el-border-color);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -205,13 +205,14 @@ const handleUpload = async (options: any) => {
 }
 
 .uploader-text {
-  font-size: 11px;
+  font-size: var(--app-font-xs);
   color: var(--el-text-color-secondary);
   line-height: 1;
 }
 
 .url-box {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;

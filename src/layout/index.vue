@@ -4,14 +4,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import { useWebSocket, onWsMessage } from '@/hooks/useWebSocket'
 import {
-  Calendar,
   Fold,
   Expand,
   SwitchButton,
   Bell,
   Refresh,
   Check,
-  Delete
+  Delete,
+  ArrowDown
 } from '@element-plus/icons-vue'
 import {
   getMyNoticesApi,
@@ -228,19 +228,21 @@ const handleLogout = async () => {
 <template>
   <el-container class="layout-container">
     <!-- 侧边栏 -->
-    <el-aside :width="userStore.isCollapse ? '64px' : '230px'" class="aside">
+    <el-aside :width="userStore.isCollapse ? '64px' : '220px'" class="aside">
       <div class="logo-box">
-        <el-icon :size="24" color="var(--app-color-primary)"><Calendar /></el-icon>
-        <span v-if="!userStore.isCollapse" class="logo-title">活动打卡管理系统</span>
+        <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" />
+        </svg>
+        <span v-if="!userStore.isCollapse" class="logo-title">EduPoint</span>
       </div>
 
       <el-menu
         :default-active="activeMenu"
         :collapse="userStore.isCollapse"
         :collapse-transition="false"
-        background-color="#304156"
-        text-color="#bfcbd9"
-        active-text-color="#409EFF"
+        :background-color="'transparent'"
+        :text-color="'var(--app-sider-text)'"
+        :active-text-color="'var(--app-sider-text-active)'"
         router
         class="menu"
       >
@@ -263,40 +265,31 @@ const handleLogout = async () => {
         </div>
 
         <div class="header-right">
-          <!-- 实时推送就绪指示灯 -->
-          <el-tag
-            size="small"
-            :type="isConnected ? 'success' : 'info'"
-            effect="plain"
-            round
-            class="ws-status-tag"
-          >
+          <!-- 实时推送连接状态：只用一个圆点 + 文字，不做脉冲动画 -->
+          <span class="ws-status" :title="isConnected ? '消息推送已连接' : '消息推送未连接'">
             <span class="ws-dot" :class="{ 'is-active': isConnected }"></span>
-            {{ isConnected ? '实时推送就绪' : '推送连接中' }}
-          </el-tag>
+            {{ isConnected ? '推送已连接' : '推送未连接' }}
+          </span>
 
           <!-- 消息通知铃铛按钮与红点 -->
           <el-badge :value="unreadCount" :max="99" :hidden="unreadCount === 0" class="notice-badge">
-            <el-button
-              circle
-              :icon="Bell"
-              class="notice-bell-btn"
-              title="系统消息通知"
-              @click="openNoticeDrawer"
-            />
+            <button type="button" class="icon-btn" title="系统通知" @click="openNoticeDrawer">
+              <el-icon :size="18"><Bell /></el-icon>
+            </button>
           </el-badge>
 
           <!-- 管理员下拉菜单 -->
           <el-dropdown>
             <span class="user-dropdown">
               <el-avatar
-                :size="32"
+                :size="28"
                 :src="userStore.userInfo?.avatar || undefined"
                 class="avatar-letter"
               >
                 {{ (userStore.userInfo?.nickname || userStore.userInfo?.username || '管').charAt(0) }}
               </el-avatar>
               <span class="username">{{ userStore.userInfo?.nickname || userStore.userInfo?.username || '管理员' }}</span>
+              <el-icon class="user-caret"><ArrowDown /></el-icon>
             </span>
             <template #dropdown>
               <el-dropdown-menu>
@@ -323,7 +316,7 @@ const handleLogout = async () => {
   <!-- 系统通知中心侧边抽屉 -->
   <el-drawer
     v-model="drawerVisible"
-    title="系统消息中心"
+    title="系统通知"
     direction="rtl"
     size="400px"
     class="notice-drawer"
@@ -372,8 +365,7 @@ const handleLogout = async () => {
       >
         <div class="notice-item-top">
           <div class="tag-and-title">
-            <span v-if="item.isRead === 0" class="unread-dot"></span>
-            <el-tag size="small" :type="getNoticeTagType(item.type)" effect="light">
+            <el-tag size="small" :type="getNoticeTagType(item.type)" effect="plain">
               {{ item.typeName || '通知' }}
             </el-tag>
             <span class="notice-title" :title="item.title">{{ item.title }}</span>
@@ -392,8 +384,8 @@ const handleLogout = async () => {
 
         <div class="notice-footer">
           <span class="notice-time">{{ formatNoticeTime(item.createTime) }}</span>
-          <span v-if="item.isRead === 1" class="read-status text-muted">已读</span>
-          <span v-else class="read-status text-primary">点击标记已读</span>
+          <span v-if="item.isRead === 1" class="read-status">已读</span>
+          <span v-else class="read-status">未读</span>
         </div>
       </div>
 
@@ -424,59 +416,114 @@ const handleLogout = async () => {
   overflow: hidden;
 }
 
+/* ---------- 侧边栏：中性深色，不用模板蓝 ---------- */
 .aside {
-  background-color: #304156;
-  transition: width 0.28s;
+  background-color: var(--app-sider-bg);
+  transition: width 0.2s ease;
   display: flex;
   flex-direction: column;
+  border-right: 1px solid var(--app-sider-bg-deep);
 }
 
 .logo-box {
-  height: 56px;
+  height: var(--app-header-height);
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  background-color: #2b3648;
-  color: #fff;
+  gap: 10px;
+  padding: 0 18px;
+  flex-shrink: 0;
+}
+
+.logo-mark {
+  width: 22px;
+  height: 22px;
+  fill: var(--app-sider-text-active);
+  flex-shrink: 0;
 }
 
 .logo-title {
-  font-size: 15px;
+  font-size: var(--app-font-base);
   font-weight: 600;
+  color: var(--app-sider-text-active);
   white-space: nowrap;
+  letter-spacing: 0.01em;
 }
 
 .menu {
   border-right: none;
   flex: 1;
   overflow-y: auto;
+  padding: 4px 8px;
 }
 
+.menu :deep(.el-menu-item) {
+  height: 40px;
+  line-height: 40px;
+  margin-bottom: 2px;
+  border-radius: var(--app-radius-sm);
+  font-size: 14px;
+}
+
+.menu :deep(.el-menu-item:hover) {
+  background-color: var(--app-sider-item-active) !important;
+  color: var(--app-sider-text-active) !important;
+}
+
+/* 选中态：底色 + 左侧主色条，不用整块蓝底 */
+.menu :deep(.el-menu-item.is-active) {
+  background-color: var(--app-sider-item-active) !important;
+  color: var(--app-sider-text-active) !important;
+  font-weight: 500;
+  position: relative;
+}
+
+.menu :deep(.el-menu-item.is-active)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background-color: var(--app-primary);
+}
+
+/* ---------- 顶栏 ---------- */
 .header {
-  height: 56px;
-  background-color: #fff;
-  border-bottom: 1px solid var(--app-border);
+  height: var(--app-header-height);
+  background-color: var(--app-surface);
+  border-bottom: 1px solid var(--app-border-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
+  padding: 0 var(--app-space-5);
+  flex-shrink: 0;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--app-space-3);
 }
 
 .collapse-btn {
-  font-size: 20px;
+  font-size: var(--app-font-lg);
   cursor: pointer;
-  color: var(--app-text-2);
+  color: var(--app-text-3);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: var(--app-radius-sm);
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.collapse-btn:hover {
+  color: var(--app-text-1);
+  background-color: var(--app-fill-strong);
 }
 
 .page-title {
-  font-size: 15px;
+  font-size: var(--app-font-base);
   font-weight: 500;
   color: var(--app-text-1);
 }
@@ -484,44 +531,29 @@ const handleLogout = async () => {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--app-space-4);
 }
 
-.ws-status-tag {
+/* 推送状态：静默呈现，不抢注意力 */
+.ws-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 10px;
-  font-size: 12px;
+  font-size: var(--app-font-xs);
+  color: var(--app-text-3);
+  user-select: none;
 }
 
 .ws-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background-color: var(--app-text-3);
+  background-color: var(--app-text-4);
   display: inline-block;
 }
 
 .ws-dot.is-active {
-  background-color: var(--app-color-success);
-  box-shadow: 0 0 8px var(--app-color-success);
-  animation: ws-pulse 2s infinite;
-}
-
-@keyframes ws-pulse {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(103, 194, 58, 0.7);
-  }
-  70% {
-    transform: scale(1);
-    box-shadow: 0 0 0 6px rgba(103, 194, 58, 0);
-  }
-  100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(103, 194, 58, 0);
-  }
+  background-color: var(--app-success);
 }
 
 .notice-badge {
@@ -529,118 +561,132 @@ const handleLogout = async () => {
   align-items: center;
 }
 
-.notice-bell-btn {
-  font-size: 16px;
-  color: var(--app-text-2);
-  background-color: var(--app-fill);
+.notice-badge :deep(.el-badge__content) {
   border: none;
-  transition: all 0.2s ease;
+  font-size: var(--app-font-xs);
+  height: 16px;
+  line-height: 16px;
+  padding: 0 4px;
 }
 
-.notice-bell-btn:hover {
-  color: var(--app-color-primary);
-  background-color: var(--el-color-primary-light-9);
+/* 顶栏图标按钮：方形透明，无边框 */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--app-radius-sm);
+  background: transparent;
+  color: var(--app-text-2);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.icon-btn:hover {
+  background-color: var(--app-fill-strong);
+  color: var(--app-text-1);
 }
 
 .user-dropdown {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--app-space-2);
   cursor: pointer;
+  padding: 4px 6px;
+  border-radius: var(--app-radius-sm);
+  transition: background-color 0.15s;
+}
+
+.user-dropdown:hover {
+  background-color: var(--app-fill-strong);
 }
 
 .username {
-  font-size: 14px;
+  font-size: var(--app-font-sm);
   color: var(--app-text-2);
 }
 
+.user-caret {
+  font-size: 12px;
+  color: var(--app-text-4);
+}
+
+/* ---------- 主内容区 ---------- */
 .main {
-  background-color: var(--app-border-lighter);
-  padding: 16px;
+  background-color: var(--app-bg);
+  padding: var(--app-space-5);
   overflow-y: auto;
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
-/* 抽屉样式 */
+/* ---------- 通知抽屉 ---------- */
 .drawer-header-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--app-border-lighter);
-  margin-bottom: 12px;
+  padding-bottom: var(--app-space-3);
+  border-bottom: 1px solid var(--app-border-light);
+  margin-bottom: var(--app-space-3);
 }
 
 .actions-btn-group {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--app-space-1);
 }
 
 .notice-list-container {
-  max-height: calc(100vh - 120px);
+  max-height: calc(100vh - 130px);
   overflow-y: auto;
-  padding-right: 4px;
 }
 
 .empty-box {
   padding: 40px 0;
 }
 
+/* 通知条目：靠左侧色条区分未读，不整块铺色 */
 .notice-item {
   position: relative;
-  background-color: #ffffff;
-  border: 1px solid var(--app-border-lighter);
-  border-radius: 8px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
+  padding: var(--app-space-3) var(--app-space-3) var(--app-space-3) 14px;
+  border-bottom: 1px solid var(--app-border-light);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s;
 }
 
 .notice-item:hover {
-  border-color: var(--el-color-primary-light-7);
-  box-shadow: 0 2px 10px rgba(64, 158, 255, 0.1);
+  background-color: var(--app-fill);
 }
 
-.notice-item.is-unread {
-  background-color: var(--el-color-primary-light-9);
-  border-color: var(--el-color-primary-light-5);
+.notice-item.is-unread::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 3px;
+  height: 16px;
+  border-radius: 0 2px 2px 0;
+  background-color: var(--app-primary);
 }
 
 .notice-item-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  gap: var(--app-space-2);
+  margin-bottom: 6px;
 }
 
 .tag-and-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  overflow: hidden;
-}
-
-.unread-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--app-color-danger);
-  flex-shrink: 0;
+  gap: var(--app-space-2);
+  min-width: 0;
 }
 
 .notice-title {
-  font-size: 14px;
+  font-size: var(--app-font-sm);
   font-weight: 600;
   color: var(--app-text-1);
   white-space: nowrap;
@@ -648,54 +694,55 @@ const handleLogout = async () => {
   text-overflow: ellipsis;
 }
 
-.delete-btn {
-  opacity: 0.6;
+.notice-item:not(.is-unread) .notice-title {
+  font-weight: 500;
+  color: var(--app-text-2);
 }
 
-.delete-btn:hover {
+.delete-btn {
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 0.15s;
+}
+
+.notice-item:hover .delete-btn {
   opacity: 1;
 }
 
 .notice-content {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--app-text-2);
-  margin-bottom: 10px;
-  word-break: break-all;
+  font-size: var(--app-font-sm);
+  line-height: 1.6;
+  color: var(--app-text-3);
+  margin-bottom: var(--app-space-2);
+  word-break: break-word;
 }
 
 .notice-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: var(--app-font-xs);
 }
 
 .notice-time {
-  color: var(--app-text-3);
-}
-
-.read-status.text-muted {
   color: var(--app-text-4);
 }
 
-.read-status.text-primary {
-  color: var(--app-color-primary);
-  font-weight: 500;
+.read-status {
+  color: var(--app-text-4);
 }
 
 .notice-pagination-bar {
   text-align: center;
-  padding: 16px 0 8px;
+  padding: var(--app-space-4) 0 var(--app-space-2);
 }
 
 .load-more-btn {
-  font-size: 13px;
-  color: var(--app-color-primary);
+  font-size: var(--app-font-sm);
 }
 
 .all-loaded-tip {
-  font-size: 12px;
-  color: var(--app-text-3);
+  font-size: var(--app-font-xs);
+  color: var(--app-text-4);
 }
 </style>

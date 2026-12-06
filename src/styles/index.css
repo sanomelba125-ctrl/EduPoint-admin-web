@@ -1,142 +1,331 @@
 /* =====================================================================
  * 全局样式与设计规范 (admin-web)
  *
- * 背景：改造前项目**没有全局样式文件**，设计 token 完全缺失，导致 ——
- *   ① 硬编码色值 344 处 / 77 个不同颜色，Element Plus 官方色板
- *      (#409eff / #67c23a / #303133 / #606266 / #909399 …)
- *      与 Tailwind 色板 (#3b82f6 / #10b981 / #0f172a / #64748b / #94a3b8 …)
- *      **两套混用** —— 光"主蓝"就有 2 个，"成功绿" 2 个，灰阶 2 套；
- *   ② 圆角出现 11 种取值（3/4/6/8/10/12/14px 混用）；
- *   ③ 卡片、表格、标签的样式在各页面里被重复定义。
+ * 设计取向：克制的中后台。信息密度优先，装饰让位于内容。
+ *   · 主色只在「可交互 / 当前选中 / 关键动作」出现，不做面积铺色
+ *   · 语义色（成功/警告/危险）只表达状态，不当分类色、装饰色用
+ *   · 阴影只用于真正浮在页面之上的层（弹层、下拉），卡片一律描边不投影
+ *   · 圆角、字号、间距各收敛到 3~4 档，页面里不再出现零散数值
  *
- * 本文件把这些规约收敛到一处：语义色一律走 Element 的 CSS 变量（便于整体换肤），
- * 页面里只允许引用 --app-* 别名，不再出现十六进制色值。
+ * 页面只引用 --app-* 别名与工具类，不写十六进制色值、不写裸 px 圆角。
  * ===================================================================== */
 
 :root {
-  /* ---------- 语义色（映射 Element 变量，避免二次硬编码） ---------- */
-  --app-color-primary: var(--el-color-primary);
-  --app-color-success: var(--el-color-success);
-  --app-color-warning: var(--el-color-warning);
-  --app-color-danger: var(--el-color-danger);
-  --app-color-info: var(--el-color-info);
+  /* ---------- 主色：靛蓝，比 Element 默认蓝更沉稳 ---------- */
+  --app-primary: #2563eb;
+  --app-primary-hover: #1d4ed8;
+  --app-primary-active: #1e40af;
+  --app-primary-soft: #eff4ff;   /* 选中项底色、极淡强调 */
+  --app-primary-border: #c7d7fe; /* 选中项描边 */
 
-  /* ---------- 文字层级（4 档，替代原先两套灰阶混用） ---------- */
-  --app-text-1: var(--el-text-color-primary);    /* 标题、关键数值 */
-  --app-text-2: var(--el-text-color-regular);    /* 正文、表格内容 */
-  --app-text-3: var(--el-text-color-secondary);  /* 次要说明、表头 */
-  --app-text-4: var(--el-text-color-placeholder);/* 占位、禁用 */
+  /* ---------- 中性色阶（唯一的一套灰，不再混 Tailwind 灰） ---------- */
+  --app-text-1: #0f172a; /* 标题、关键数值 */
+  --app-text-2: #334155; /* 正文、表格内容 */
+  --app-text-3: #64748b; /* 次要说明、表头、时间戳 */
+  --app-text-4: #94a3b8; /* 占位、禁用 */
 
-  /* ---------- 描边与填充 ---------- */
-  --app-border: var(--el-border-color);
-  --app-border-light: var(--el-border-color-light);
-  --app-border-lighter: var(--el-border-color-lighter);
-  --app-fill: var(--el-fill-color-light);
-  --app-fill-light: var(--el-fill-color-lighter);
+  --app-border: #e2e8f0;        /* 常规描边（表格线、输入框） */
+  --app-border-light: #edf1f6;  /* 卡片描边、分隔线（主力档） */
+  --app-bg: #f6f7f9;            /* 页面底色 */
+  --app-surface: #ffffff;       /* 卡片、表格、弹层 */
+  --app-fill: #f8fafc;          /* 表头底色、只读区底色 */
+  --app-fill-strong: #f1f5f9;   /* 悬停底色 */
 
-  /* ---------- 圆角规范（原 3/4/6/8/10/12/14px 收敛为 4 档） ---------- */
-  --app-radius-sm: 4px;    /* 标签、小按钮、输入框 */
-  --app-radius-md: 8px;    /* 卡片、面板、下拉（主力档） */
-  --app-radius-lg: 12px;   /* 大容器、对话框 */
+  /* ---------- 语义色：只表达状态 ---------- */
+  --app-success: #15803d;
+  --app-success-soft: #f0fdf4;
+  --app-success-border: #bbf7d0;
+  --app-warning: #b45309;
+  --app-warning-soft: #fffbeb;
+  --app-warning-border: #fde68a;
+  --app-danger: #b91c1c;
+  --app-danger-soft: #fef2f2;
+  --app-danger-border: #fecaca;
+  --app-info: #475569;
+  --app-info-soft: #f1f5f9;
+  --app-info-border: #e2e8f0;
+
+  /* ---------- 圆角：3 档 ---------- */
+  --app-radius-sm: 4px; /* 输入框、按钮、标签 */
+  --app-radius-md: 6px; /* 卡片、面板（主力档） */
+  --app-radius-lg: 10px; /* 对话框、抽屉 */
   --app-radius-pill: 999px;
 
-  /* ---------- 阴影规范（3 档，替代原先各页随手写的 box-shadow） ---------- */
-  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --app-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --app-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08);
+  /* ---------- 阴影：只给浮层用 ---------- */
+  --app-shadow-pop: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --app-shadow-dialog: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+
+  /* ---------- 间距：4 的倍数 ---------- */
+  --app-space-1: 4px;
+  --app-space-2: 8px;
+  --app-space-3: 12px;
+  --app-space-4: 16px;
+  --app-space-5: 20px;
+  --app-space-6: 24px;
+
+  /* ---------- 字号：4 档 ---------- */
+  --app-font-xs: 12px; /* 辅助说明、时间戳 */
+  --app-font-sm: 13px; /* 表格内容、表单标签（主力档） */
+  --app-font-base: 14px; /* 正文、按钮 */
+  --app-font-lg: 16px; /* 卡片标题 */
+  --app-font-xl: 20px; /* 页面标题 */
+  --app-font-kpi: 26px; /* KPI 数值 */
 
   /* ---------- 布局常量 ---------- */
-  --app-sider-bg: #304156;         /* 深色侧边栏（集中定义，不再散落） */
-  --app-sider-bg-hover: #263445;
-  --app-sider-text: #bfcbd9;
+  --app-sider-bg: #111827;
+  --app-sider-bg-deep: #0b1120;
+  --app-sider-text: #9ca3af;
   --app-sider-text-active: #ffffff;
+  --app-sider-item-active: #1f2937;
   --app-header-height: 56px;
+  --app-sider-width: 220px;
 
-  /* ---------- 业务装饰色（非语义，仅用于奖牌/证书/分类标识等特定视觉） ---------- */
-  --app-gold: #e6a23c;      /* 冠军 / 金牌 */
-  --app-gold-light: #fbbf24;
-  --app-silver: #909399;    /* 亚军 / 银牌 */
-  --app-silver-light: #cbd5e1;
-  --app-bronze: #b45309;    /* 季军 / 铜牌、证书描金 */
-  --app-bronze-light: #d97706;
-  --app-accent-purple: #7c3aed;        /* 中性强调色（分类标识、AI 相关） */
-  --app-accent-purple-light: #8b5cf6;
-  --app-accent-purple-dark: #6d28d9;
+  /* ---------- 业务装饰色：仅用于名次、证书等有明确业务含义的场合 ---------- */
+  --app-gold: #a16207;
+  --app-gold-soft: #fef9c3;
+  --app-silver: #64748b;
+  --app-silver-soft: #f1f5f9;
+  --app-bronze: #9a3412;
+  --app-bronze-soft: #ffedd5;
 }
 
 /* =====================================================================
- * Element Plus 全局微调
+ * Element Plus 主题对齐：把组件默认色阶接到上面的 token
  * ===================================================================== */
 
-/* ---------- 卡片：统一圆角与描边，去掉过重的默认阴影 ---------- */
-.el-card {
-  border-radius: var(--app-radius-md);
-  border-color: var(--app-border-lighter);
+:root {
+  --el-color-primary: var(--app-primary);
+  --el-color-primary-light-3: #5b8def;
+  --el-color-primary-light-5: #8fb0f4;
+  --el-color-primary-light-7: #c7d7fe;
+  --el-color-primary-light-8: #dbe5fe;
+  --el-color-primary-light-9: var(--app-primary-soft);
+  --el-color-primary-dark-2: var(--app-primary-hover);
+
+  --el-color-success: #16a34a;
+  --el-color-success-light-9: var(--app-success-soft);
+  --el-color-warning: #d97706;
+  --el-color-warning-light-9: var(--app-warning-soft);
+  --el-color-danger: #dc2626;
+  --el-color-danger-light-9: var(--app-danger-soft);
+  --el-color-error: #dc2626;
+  --el-color-error-light-9: var(--app-danger-soft);
+  --el-color-info: #64748b;
+  --el-color-info-light-9: var(--app-info-soft);
+
+  --el-text-color-primary: var(--app-text-1);
+  --el-text-color-regular: var(--app-text-2);
+  --el-text-color-secondary: var(--app-text-3);
+  --el-text-color-placeholder: var(--app-text-4);
+
+  --el-border-color: var(--app-border);
+  --el-border-color-light: var(--app-border-light);
+  --el-border-color-lighter: var(--app-border-light);
+  --el-border-color-extra-light: var(--app-border-light);
+
+  --el-fill-color: var(--app-fill);
+  --el-fill-color-light: var(--app-fill);
+  --el-fill-color-lighter: var(--app-fill);
+  --el-fill-color-blank: var(--app-surface);
+
+  --el-bg-color: var(--app-surface);
+  --el-bg-color-overlay: var(--app-surface);
+  --el-border-radius-base: var(--app-radius-sm);
+  --el-border-radius-small: var(--app-radius-sm);
+  --el-border-radius-round: var(--app-radius-pill);
+
+  --el-font-size-base: var(--app-font-base);
+  --el-font-size-small: var(--app-font-sm);
+  --el-font-size-extra-small: var(--app-font-xs);
 }
 
-/* ---------- 表格：表头统一底色与字重，去除冗余竖线感 ---------- */
-.el-table th.el-table__cell {
-  background-color: var(--app-fill) !important;
+/* =====================================================================
+ * 基础排版
+ * ===================================================================== */
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--app-bg);
   color: var(--app-text-2);
-  font-weight: 600;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--app-font-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 数字统一等宽对齐，避免表格里位数不同导致抖动 */
+.stat-value,
+.kpi-value,
+.num,
+.el-table td .is-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+ * Element Plus 组件收敛
+ * ===================================================================== */
+
+/* 卡片：描边代替投影，圆角统一 */
+.el-card {
+  border-radius: var(--app-radius-md);
+  border-color: var(--app-border-light);
+  background-color: var(--app-surface);
+}
+
+.el-card.is-always-shadow,
+.el-card.is-hover-shadow:hover {
+  box-shadow: none;
+}
+
+.el-card__header {
+  padding: 14px 16px;
+  border-bottom-color: var(--app-border-light);
+}
+
+/* 表格：表头用底色区分，去掉竖向分隔感 */
+.el-table {
+  --el-table-border-color: var(--app-border-light);
+  --el-table-header-bg-color: var(--app-fill);
+  --el-table-header-text-color: var(--app-text-3);
+  --el-table-tr-bg-color: var(--app-surface);
+  --el-table-row-hover-bg-color: var(--app-fill);
+  font-size: var(--app-font-sm);
+}
+
+.el-table th.el-table__cell {
+  background-color: var(--app-fill);
+  color: var(--app-text-3);
+  font-weight: 500;
+  font-size: var(--app-font-xs);
+  letter-spacing: 0.02em;
 }
 
 .el-table .el-table__cell {
-  padding: 10px 0;
+  padding: 11px 0;
 }
 
-/* 单元格内容超长时统一省略，避免撑破列宽（配合列的 show-overflow-tooltip） */
 .el-table .cell {
   line-height: 1.5;
+  color: var(--app-text-2);
 }
 
-/* ---------- 分页：与表格留出统一间距 ---------- */
+/* 表格内的操作列：按钮之间留固定间距，不靠 margin-left 拼 */
+.el-table .el-button + .el-button {
+  margin-left: 0;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-1);
+}
+
+/* 分页 */
 .el-pagination {
-  --el-pagination-font-size: 13px;
-  margin-top: 16px;
+  --el-pagination-font-size: var(--app-font-sm);
+  margin-top: var(--app-space-4);
   justify-content: flex-end;
+  padding: 0;
 }
 
-/* ---------- 对话框 / 抽屉：统一大圆角 ---------- */
+/* 对话框 / 抽屉 */
 .el-dialog {
   border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-dialog);
 }
 
 .el-dialog__header {
   margin-right: 0;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--app-border-lighter);
+  padding-bottom: var(--app-space-4);
+  border-bottom: 1px solid var(--app-border-light);
+}
+
+.el-dialog__title {
+  font-size: var(--app-font-lg);
+  font-weight: 600;
+  color: var(--app-text-1);
 }
 
 .el-dialog__body {
-  padding-top: 20px;
+  padding-top: var(--app-space-5);
 }
 
-/* ---------- 表单：标签与控件间距统一 ---------- */
+.el-drawer__header {
+  margin-bottom: 0;
+  padding: var(--app-space-4) var(--app-space-5);
+  border-bottom: 1px solid var(--app-border-light);
+  color: var(--app-text-1);
+  font-weight: 600;
+}
+
+.el-drawer__body {
+  padding: var(--app-space-4) var(--app-space-5);
+}
+
+/* 表单 */
 .el-form-item__label {
   color: var(--app-text-2);
   font-weight: 500;
+  font-size: var(--app-font-sm);
 }
 
-/* ---------- 标签：统一为胶囊形 ---------- */
+.el-form-item {
+  margin-bottom: var(--app-space-5);
+}
+
+/* 标签：默认描边态，不带底色，避免一屏彩色 */
 .el-tag {
   border-radius: var(--app-radius-sm);
+  font-weight: 500;
+  font-size: var(--app-font-xs);
+  height: 22px;
+  padding: 0 7px;
 }
 
 .el-tag.is-round {
   border-radius: var(--app-radius-pill);
 }
 
-/* ---------- 按钮：圆角与字重统一 ---------- */
+/* 按钮 */
 .el-button {
   border-radius: var(--app-radius-sm);
   font-weight: 500;
 }
 
+.el-button--primary {
+  --el-button-bg-color: var(--app-primary);
+  --el-button-border-color: var(--app-primary);
+  --el-button-hover-bg-color: var(--app-primary-hover);
+  --el-button-hover-border-color: var(--app-primary-hover);
+  --el-button-active-bg-color: var(--app-primary-active);
+  --el-button-active-border-color: var(--app-primary-active);
+}
+
+/* 链接型按钮：表格操作列主力，去掉默认的彩色填充感 */
+.el-button.is-link {
+  font-weight: 500;
+  padding: 4px 6px;
+  height: auto;
+}
+
 /**
  * 禁用态链接按钮：Element 默认把禁用色降到极浅（几乎不可读），
  * 导致「受保护行」的按钮与可用按钮难以区分。这里提高到可读的灰，
- * 并通过去除颜色、弱化字重来表达"不可用"，而不是靠降低不透明度。
+ * 并通过去除颜色表达"不可用"，而不是靠降低不透明度。
  */
 .el-button.is-link.is-disabled,
 .el-button.is-text.is-disabled {
@@ -144,23 +333,35 @@
   opacity: 1;
 }
 
-/* ---------- 头像：首字母兜底的统一色块（与移动端同思路） ---------- */
+/* 头像：首字母兜底色块。纯色，不用渐变 */
 .avatar-letter {
-  background: linear-gradient(135deg, var(--app-color-primary) 0%, var(--app-color-primary-dark, #1d4ed8) 100%);
-  color: #ffffff;
+  background-color: var(--app-primary-soft);
+  color: var(--app-primary);
   font-weight: 600;
   letter-spacing: 0;
 }
 
-/* ---------- 空状态：文案弱化，避免抢视觉 ---------- */
+/* 空状态 */
 .el-empty__description p {
   color: var(--app-text-3);
-  font-size: 13px;
+  font-size: var(--app-font-sm);
+}
+
+/* 分割线 */
+.el-divider {
+  border-color: var(--app-border-light);
+}
+
+/* 输入框聚焦环：统一主色 */
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--app-primary) inset;
 }
 
 /* =====================================================================
- * 全局滚动条（Webkit）：细、低对比，减少视觉噪音
+ * 滚动条：细、低对比
  * ===================================================================== */
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -171,7 +372,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--app-border);
+  background: #d5dbe3;
   border-radius: var(--app-radius-pill);
 }
 
@@ -184,21 +385,27 @@
 }
 
 /* =====================================================================
- * 通用工具类（跨页面复用的高频样式，避免各页重复定义）
+ * 页面骨架工具类（所有业务页共用，不各自重复定义）
  * ===================================================================== */
 
-/* 页面标题区：所有管理页统一使用 */
+/* 页面容器 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-4);
+}
+
+/* 页面标题区 */
 .page-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: var(--app-space-4);
 }
 
 .page-header .page-title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--app-font-xl);
   font-weight: 600;
   color: var(--app-text-1);
   line-height: 1.4;
@@ -206,29 +413,280 @@
 
 .page-header .page-sub {
   display: block;
-  margin-top: 4px;
-  font-size: 13px;
+  margin-top: var(--app-space-1);
+  font-size: var(--app-font-sm);
   color: var(--app-text-3);
   line-height: 1.5;
 }
 
-/* 筛选区：统一卡片化的查询条件容器 */
-.filter-bar {
+.page-header .page-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
-  background: #ffffff;
-  border: 1px solid var(--app-border-lighter);
+  gap: var(--app-space-2);
+  flex-shrink: 0;
+}
+
+/* 卡片标题：左侧标题 + 右侧辅助信息/操作 */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+  min-height: 22px;
+}
+
+.card-head .card-title {
+  font-size: var(--app-font-base);
+  font-weight: 600;
+  color: var(--app-text-1);
+}
+
+.card-head .card-extra {
+  font-size: var(--app-font-xs);
+  color: var(--app-text-3);
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+}
+
+/* 筛选区：白底描边卡片，内嵌表单 */
+.filter-bar {
+  padding: var(--app-space-4);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border-light);
   border-radius: var(--app-radius-md);
 }
 
-/* 表格容器：统一卡片化 */
+.filter-bar .el-form-item {
+  margin-bottom: 0;
+  margin-right: var(--app-space-3);
+}
+
+.filter-bar .el-form-item:last-child {
+  margin-right: 0;
+}
+
+/* 表格容器 */
 .table-card {
-  padding: 16px;
-  background: #ffffff;
-  border: 1px solid var(--app-border-lighter);
+  padding: var(--app-space-4);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border-light);
   border-radius: var(--app-radius-md);
+}
+
+/* 表格上方工具条：左信息右操作 */
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+  margin-bottom: var(--app-space-3);
+}
+
+.table-toolbar .toolbar-info {
+  font-size: var(--app-font-sm);
+  color: var(--app-text-3);
+}
+
+.table-toolbar .toolbar-info strong {
+  color: var(--app-text-1);
+  font-weight: 600;
+}
+
+/* =====================================================================
+ * KPI 指标条
+ *
+ * 设计要点：一行等分，靠「标签 / 数值 / 单位」的字号与灰度建立层级，
+ * 不给每个指标配一个彩色图标块 —— 那是装饰，不是信息。
+ * 数值用主文字色；只有当某个指标本身带状态语义（如「待处理」）才上语义色。
+ * ===================================================================== */
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--app-space-3);
+}
+
+.kpi-row.is-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kpi-row.is-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .kpi-row,
+  .kpi-row.is-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-row,
+  .kpi-row.is-3,
+  .kpi-row.is-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-item {
+  padding: var(--app-space-4) var(--app-space-5);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border-light);
+  border-radius: var(--app-radius-md);
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: var(--app-font-sm);
+  color: var(--app-text-3);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-value {
+  margin-top: var(--app-space-2);
+  font-size: var(--app-font-kpi);
+  font-weight: 600;
+  color: var(--app-text-1);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.kpi-value .kpi-unit {
+  margin-left: var(--app-space-1);
+  font-size: var(--app-font-sm);
+  font-weight: 400;
+  color: var(--app-text-3);
+  letter-spacing: 0;
+}
+
+.kpi-hint {
+  margin-top: var(--app-space-1);
+  font-size: var(--app-font-xs);
+  color: var(--app-text-4);
+}
+
+/* KPI 数值带状态语义时的强调（克制使用，一屏最多一处） */
+.kpi-value.is-warning {
+  color: var(--app-warning);
+}
+
+.kpi-value.is-danger {
+  color: var(--app-danger);
+}
+
+.kpi-value.is-success {
+  color: var(--app-success);
+}
+
+/* =====================================================================
+ * 文本与间距工具类
+ * ===================================================================== */
+
+.text-1 {
+  color: var(--app-text-1);
+}
+
+.text-2 {
+  color: var(--app-text-2);
+}
+
+.text-3 {
+  color: var(--app-text-3);
+}
+
+.text-4 {
+  color: var(--app-text-4);
+}
+
+.text-strong {
+  font-weight: 600;
+  color: var(--app-text-1);
+}
+
+.text-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: var(--app-font-xs);
+}
+
+.mt-1 {
+  margin-top: var(--app-space-1);
+}
+
+.mt-2 {
+  margin-top: var(--app-space-2);
+}
+
+.mt-3 {
+  margin-top: var(--app-space-3);
+}
+
+.mt-4 {
+  margin-top: var(--app-space-4);
+}
+
+.mb-2 {
+  margin-bottom: var(--app-space-2);
+}
+
+.mb-3 {
+  margin-bottom: var(--app-space-3);
+}
+
+.mb-4 {
+  margin-bottom: var(--app-space-4);
+}
+
+/* 表单里的说明文字 */
+.form-tip {
+  margin-top: var(--app-space-1);
+  font-size: var(--app-font-xs);
+  color: var(--app-text-3);
+  line-height: 1.5;
+}
+
+/* 弹窗里的信息摘要块 */
+.summary-box {
+  padding: var(--app-space-3) var(--app-space-4);
+  background: var(--app-fill);
+  border: 1px solid var(--app-border-light);
+  border-radius: var(--app-radius-md);
+  font-size: var(--app-font-sm);
+  color: var(--app-text-2);
+}
+
+.summary-box .summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+  padding: 3px 0;
+}
+
+.summary-box .summary-row .label {
+  color: var(--app-text-3);
+  flex-shrink: 0;
+}
+
+.summary-box .summary-row .value {
+  color: var(--app-text-1);
+  text-align: right;
+}
+
+/* 页面切换：只做极短的淡入，不做位移 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }

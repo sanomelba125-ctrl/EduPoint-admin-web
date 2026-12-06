@@ -3,7 +3,6 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { User, Lock } from '@element-plus/icons-vue'
 import { loginApi } from '@/api/auth'
 
 const router = useRouter()
@@ -18,14 +17,8 @@ const form = reactive({
 })
 
 const rules = reactive<FormRules>({
-  username: [
-    { required: true, message: '请输入管理员用户名', trigger: 'blur' },
-    { min: 3, max: 20, message: '用户名长度在 3 到 20 个字符', trigger: 'blur' }
-  ],
-  password: [
-    { required: true, message: '请输入统一认证密码', trigger: 'blur' },
-    { min: 3, message: '密码长度不能少于 3 位', trigger: 'blur' }
-  ]
+  username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 })
 
 const handleLogin = async () => {
@@ -48,7 +41,7 @@ const handleLogin = async () => {
     userStore.setToken(res.token)
     const loginUser = res.userInfo ?? res.user ?? null
     userStore.setUserInfo(loginUser)
-    ElMessage.success('管理员身份鉴权成功，正在进入系统...')
+    ElMessage.success('登录成功')
     await router.push('/dashboard')
   } catch {
     // 业务错误已由 request.ts 统一弹出提示，此处不再重复，且严禁伪造登录态
@@ -63,34 +56,39 @@ const handleLogin = async () => {
     <div class="login-card">
       <!-- 品牌头部区 -->
       <div class="brand-header">
-        <div class="brand-logo-icon">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" />
-          </svg>
-        </div>
-        <h1 class="brand-title">EduPoint 管理控制台</h1>
-        <p class="brand-sub">校园活动发布、积分核销与防伪凭证管理系统</p>
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" />
+        </svg>
+        <h1 class="brand-title">EduPoint</h1>
+        <p class="brand-sub">校园活动积分平台 · 管理端</p>
       </div>
 
       <!-- 登录表单 -->
-      <el-form ref="loginFormRef" :model="form" :rules="rules" class="login-form" @keyup.enter="handleLogin">
-        <el-form-item label="管理员账号" prop="username">
+      <el-form
+        ref="loginFormRef"
+        :model="form"
+        :rules="rules"
+        label-position="top"
+        class="login-form"
+        @keyup.enter="handleLogin"
+      >
+        <el-form-item label="账号" prop="username">
           <el-input
             v-model="form.username"
-            placeholder="请输入管理员用户名"
+            placeholder="管理员账号"
             size="large"
-            :prefix-icon="User"
+            autocomplete="username"
             clearable
           />
         </el-form-item>
 
-        <el-form-item label="统一认证密码" prop="password">
+        <el-form-item label="密码" prop="password">
           <el-input
             v-model="form.password"
             type="password"
-            placeholder="请输入系统口令"
+            placeholder="登录密码"
             size="large"
-            :prefix-icon="Lock"
+            autocomplete="current-password"
             show-password
           />
         </el-form-item>
@@ -102,7 +100,7 @@ const handleLogin = async () => {
           :loading="loading"
           @click="handleLogin"
         >
-          {{ loading ? '身份鉴权中...' : '安全登录系统' }}
+          登录
         </el-button>
       </el-form>
     </div>
@@ -112,81 +110,58 @@ const handleLogin = async () => {
 <style scoped>
 .login-wrapper {
   min-height: 100vh;
-  width: 100vw;
-  background-color: #2d3a4b;
+  width: 100%;
+  background-color: var(--app-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  box-sizing: border-box;
+  padding: var(--app-space-5);
 }
 
 .login-card {
   width: 100%;
-  max-width: 420px;
-  background: #ffffff;
-  border-radius: 4px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  padding: 36px 32px 28px;
-  box-sizing: border-box;
+  max-width: 380px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border-light);
+  border-radius: var(--app-radius-lg);
+  padding: 36px 32px 32px;
 }
 
 .brand-header {
-  text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
-.brand-logo-icon {
-  width: 44px;
-  height: 44px;
-  margin: 0 auto 12px;
-  background: var(--app-color-primary);
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-}
-
-.brand-logo-icon svg {
-  width: 24px;
-  height: 24px;
-  fill: currentColor;
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  fill: var(--app-primary);
+  display: block;
 }
 
 .brand-title {
-  font-size: 20px;
+  margin: 14px 0 0;
+  font-size: var(--app-font-xl);
   font-weight: 600;
   color: var(--app-text-1);
-  margin: 0;
-  letter-spacing: 0.5px;
+  letter-spacing: -0.01em;
 }
 
 .brand-sub {
-  font-size: 12px;
+  margin: 4px 0 0;
+  font-size: var(--app-font-sm);
   color: var(--app-text-3);
-  margin-top: 6px;
-  margin-bottom: 0;
-}
-
-.login-form {
-  margin-top: 20px;
 }
 
 .login-form :deep(.el-form-item__label) {
-  font-size: 13px;
+  font-size: var(--app-font-sm);
   color: var(--app-text-2);
   font-weight: 500;
-  padding-bottom: 4px;
+  padding-bottom: 6px;
 }
 
 .login-btn {
   width: 100%;
-  height: 42px;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  margin-top: 8px;
-  border-radius: 4px;
+  height: 40px;
+  margin-top: var(--app-space-2);
 }
 </style>

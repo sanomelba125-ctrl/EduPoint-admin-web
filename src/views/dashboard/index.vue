@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, nextTick, markRaw } from 'vue'
-import { User, Checked, PieChart, Coin, Refresh, TrendCharts, Trophy } from '@element-plus/icons-vue'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { Refresh } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts/core'
 import {
@@ -56,10 +56,10 @@ const loading = ref(false)
 const lastUpdatedTime = ref('')
 
 const statCards = ref([
-  { title: '注册学生总数', value: '0', unit: '人', icon: markRaw(User), color: CHART_COLORS.primary, subText: '全校认证学籍' },
-  { title: '累计打卡人次', value: '0', unit: '人次', icon: markRaw(Checked), color: CHART_COLORS.success, subText: '活动完成履约' },
-  { title: '平均签到履约率', value: '0.0%', unit: '', icon: markRaw(PieChart), color: CHART_COLORS.warning, subText: '报名即履约比例' },
-  { title: '积分流通总量', value: '0', unit: '分', icon: markRaw(Coin), color: CHART_COLORS.purple, subText: '当前学生可用余额' }
+  { title: '注册学生', value: '0', unit: '人' },
+  { title: '累计打卡', value: '0', unit: '人次' },
+  { title: '签到履约率', value: '0.0%', unit: '' },
+  { title: '流通中积分', value: '0', unit: '积分' }
 ])
 
 const recentCheckins = ref<RecentCheckinVO[]>([])
@@ -94,17 +94,22 @@ function initTrendChart(trendData: DailyTrendVO[]) {
   const option: ECOption = {
     tooltip: {
       trigger: 'axis',
-      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      backgroundColor: CHART_TEXT.white,
       borderColor: CHART_TEXT.border,
       borderWidth: 1,
-      textStyle: { color: CHART_TEXT.title, fontSize: 13 },
-      formatter: `{b}<br/><span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${CHART_COLORS.primary};"></span>打卡人次: <b>{c}</b> 人`
+      padding: [8, 12],
+      textStyle: { color: CHART_TEXT.regular, fontSize: 13 },
+      axisPointer: {
+        type: 'line',
+        lineStyle: { color: CHART_TEXT.placeholder, width: 1, type: 'dashed' }
+      },
+      formatter: `{b}<br/>打卡人次：<b style="color:${CHART_TEXT.title}">{c}</b> 人`
     },
     grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '5%',
-      top: '12%',
+      left: 8,
+      right: 12,
+      bottom: 8,
+      top: 16,
       containLabel: true
     },
     xAxis: {
@@ -112,35 +117,34 @@ function initTrendChart(trendData: DailyTrendVO[]) {
       boundaryGap: false,
       data: dates,
       axisLine: { lineStyle: { color: CHART_TEXT.axisLine } },
-      axisLabel: { color: CHART_TEXT.regular, fontSize: 12 }
+      axisTick: { show: false },
+      axisLabel: { color: CHART_TEXT.secondary, fontSize: 12, margin: 12 }
     },
     yAxis: {
       type: 'value',
       minInterval: 1,
-      splitLine: { lineStyle: { color: CHART_TEXT.splitLine, type: 'dashed' } },
+      splitLine: { lineStyle: { color: CHART_TEXT.splitLine } },
       axisLabel: { color: CHART_TEXT.secondary, fontSize: 12 }
     },
     series: [
       {
         name: '打卡人次',
         type: 'line',
-        smooth: 0.35,
+        smooth: false,
         symbol: 'circle',
-        symbolSize: 7,
+        symbolSize: 6,
+        showAllSymbol: false,
         itemStyle: {
           color: CHART_COLORS.primary,
           borderWidth: 2,
           borderColor: CHART_TEXT.white
         },
         lineStyle: {
-          width: 3,
+          width: 2,
           color: CHART_COLORS.primary
         },
         areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(64, 158, 255, 0.38)' },
-            { offset: 1, color: 'rgba(64, 158, 255, 0.02)' }
-          ])
+          color: 'rgba(37, 99, 235, 0.06)'
         },
         data: counts
       }
@@ -164,18 +168,21 @@ function initCategoryChart(categoryData: CategoryStatVO[]) {
   const option: ECOption = {
     tooltip: {
       trigger: 'item',
-      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      backgroundColor: CHART_TEXT.white,
       borderColor: CHART_TEXT.border,
       borderWidth: 1,
-      textStyle: { color: CHART_TEXT.title, fontSize: 13 },
-      formatter: '{b}: <b>{c}</b> 项 ({d}%)'
+      padding: [8, 12],
+      textStyle: { color: CHART_TEXT.regular, fontSize: 13 },
+      formatter: '{b}：<b style="font-weight:600">{c}</b> 项（{d}%）'
     },
     legend: {
       orient: 'vertical',
-      right: '5%',
+      right: 8,
       top: 'middle',
-      itemWidth: 10,
-      itemHeight: 10,
+      itemWidth: 8,
+      itemHeight: 8,
+      itemGap: 10,
+      icon: 'roundRect',
       textStyle: { color: CHART_TEXT.regular, fontSize: 12 }
     },
     color: CHART_PALETTE,
@@ -183,11 +190,10 @@ function initCategoryChart(categoryData: CategoryStatVO[]) {
       {
         name: '活动分类',
         type: 'pie',
-        radius: ['45%', '72%'],
-        center: ['40%', '50%'],
+        radius: ['58%', '80%'],
+        center: ['36%', '50%'],
         avoidLabelOverlap: false,
         itemStyle: {
-          borderRadius: 8,
           borderColor: CHART_TEXT.white,
           borderWidth: 2
         },
@@ -196,10 +202,13 @@ function initCategoryChart(categoryData: CategoryStatVO[]) {
           position: 'center'
         },
         emphasis: {
+          scale: true,
+          scaleSize: 4,
           label: {
             show: true,
-            fontSize: 15,
-            fontWeight: 'bold',
+            fontSize: 14,
+            fontWeight: 600,
+            color: CHART_TEXT.title,
             formatter: '{b}\n{d}%'
           }
         },
@@ -271,93 +280,74 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-loading="loading" class="dashboard">
-    <!-- 头部工具栏 -->
-    <div class="dashboard-header">
-      <div class="header-left">
-        <h2 class="page-title">数据监控与分析大屏</h2>
-        <span class="page-sub">实时汇聚全校活动参与、签到核销与积分流转核心指标</span>
+  <div v-loading="loading" class="page">
+    <!-- 头部 -->
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">数据概览</h2>
+        <span class="page-sub">活动参与、签到核销与积分流转的整体情况</span>
       </div>
-      <div class="header-right">
-        <span v-if="lastUpdatedTime" class="update-hint">上次更新: {{ lastUpdatedTime }}</span>
-        <el-button type="primary" :icon="Refresh" plain size="small" :loading="loading" @click="loadDashboardData">
-          刷新实时数据
+      <div class="page-actions">
+        <span v-if="lastUpdatedTime" class="update-hint">更新于 {{ lastUpdatedTime }}</span>
+        <el-button :icon="Refresh" size="small" :loading="loading" @click="loadDashboardData">
+          刷新
         </el-button>
       </div>
     </div>
 
-    <!-- 1. 核心 KPI 统计卡片区 -->
-    <el-row :gutter="16" class="stat-row">
-      <el-col v-for="item in statCards" :key="item.title" :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-info">
-              <div class="stat-title">{{ item.title }}</div>
-              <div class="stat-value">
-                {{ item.value }} <span class="stat-unit">{{ item.unit }}</span>
-              </div>
-              <div class="stat-subtext">{{ item.subText }}</div>
-            </div>
-            <div class="stat-icon" :style="{ backgroundColor: item.color + '15', color: item.color }">
-              <el-icon :size="30"><component :is="item.icon" /></el-icon>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <!-- 1. 核心指标 -->
+    <div class="kpi-row">
+      <div v-for="item in statCards" :key="item.title" class="kpi-item">
+        <div class="kpi-label">{{ item.title }}</div>
+        <div class="kpi-value">
+          {{ item.value }}<span v-if="item.unit" class="kpi-unit">{{ item.unit }}</span>
+        </div>
+      </div>
+    </div>
 
-    <!-- 2. 可视化图表区：近7天打卡趋势 + 活动类别分布 -->
-    <el-row :gutter="16" class="chart-row">
+    <!-- 2. 图表区 -->
+    <el-row :gutter="16">
       <el-col :xs="24" :lg="15">
         <el-card shadow="never" class="chart-card">
           <template #header>
-            <div class="card-header">
-              <div class="header-title">
-                <el-icon class="mr-1 text-primary"><TrendCharts /></el-icon>
-                <span>近 7 天活动打卡履约趋势</span>
-              </div>
-              <el-tag size="small" type="primary" effect="plain">按日统计 (人次)</el-tag>
+            <div class="card-head">
+              <span class="card-title">近 7 天打卡趋势</span>
+              <span class="card-extra">单位：人次</span>
             </div>
           </template>
-          <div ref="trendChartRef" class="echarts-container"></div>
+          <div ref="trendChartRef" class="chart-body"></div>
         </el-card>
       </el-col>
 
       <el-col :xs="24" :lg="9">
         <el-card shadow="never" class="chart-card">
           <template #header>
-            <div class="card-header">
-              <div class="header-title">
-                <el-icon class="mr-1 text-warning"><PieChart /></el-icon>
-                <span>活动类别占比分布</span>
-              </div>
-              <el-tag size="small" type="warning" effect="plain">分类维度</el-tag>
+            <div class="card-head">
+              <span class="card-title">活动分类分布</span>
+              <span class="card-extra">按活动数</span>
             </div>
           </template>
-          <div ref="categoryChartRef" class="echarts-container"></div>
+          <div ref="categoryChartRef" class="chart-body"></div>
         </el-card>
       </el-col>
     </el-row>
 
-    <!-- 3. 数据明细两栏：最新打卡流水与积分排行榜 -->
-    <el-row :gutter="16" class="table-row">
+    <!-- 3. 明细两栏 -->
+    <el-row :gutter="16">
       <el-col :xs="24" :lg="15">
-        <el-card shadow="never" class="table-card">
+        <el-card shadow="never" class="chart-card">
           <template #header>
-            <div class="card-header">
-              <div class="header-title">
-                <el-icon class="mr-1 text-success"><Checked /></el-icon>
-                <span>最新打卡明细流水</span>
-              </div>
-              <el-tag size="small" type="success" effect="light">实时流水 Top 10</el-tag>
+            <div class="card-head">
+              <span class="card-title">最新打卡记录</span>
+              <span class="card-extra">最近 10 条</span>
             </div>
           </template>
-          <el-table :data="recentCheckins" stripe style="width: 100%" empty-text="暂无打卡记录">
+          <el-table :data="recentCheckins" style="width: 100%" empty-text="暂无打卡记录">
             <el-table-column prop="studentNo" label="学号" width="115" />
-            <el-table-column label="姓名" width="100">
+            <el-table-column label="姓名" width="110">
               <template #default="{ row }">
                 <div class="student-cell">
-                  <el-avatar :size="24" :src="row.avatar || undefined" class="mr-1 avatar-letter">
+                  <el-avatar :size="24" :src="row.avatar || undefined" class="avatar-letter">
                     {{ (row.name || '学').slice(0, 1) }}
                   </el-avatar>
                   <span class="student-name">{{ row.name }}</span>
@@ -366,44 +356,38 @@ onUnmounted(() => {
             </el-table-column>
             <el-table-column prop="className" label="班级" width="125" show-overflow-tooltip />
             <el-table-column prop="activity" label="参与活动" min-width="140" show-overflow-tooltip />
-            <el-table-column prop="points" label="奖励积分" width="86" align="center">
+            <el-table-column prop="points" label="获得积分" width="90" align="right">
               <template #default="{ row }">
-                <el-tag size="small" type="warning" effect="dark">+{{ row.points || 0 }}</el-tag>
+                <span class="points-cell">+{{ row.points || 0 }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="time" label="打卡时间" width="90" align="center" />
+            <el-table-column prop="time" label="打卡时间" width="90" align="right" />
           </el-table>
         </el-card>
       </el-col>
 
       <el-col :xs="24" :lg="9">
-        <el-card shadow="never" class="table-card">
+        <el-card shadow="never" class="chart-card">
           <template #header>
-            <div class="card-header">
-              <div class="header-title">
-                <el-icon class="mr-1 text-warning"><Trophy /></el-icon>
-                <span>学生总积分排行榜 (Top 5)</span>
-              </div>
-              <el-tag size="small" type="danger" effect="plain">风云榜</el-tag>
+            <div class="card-head">
+              <span class="card-title">积分排行</span>
+              <span class="card-extra">前 5 名</span>
             </div>
           </template>
           <el-table :data="topStudents" style="width: 100%" empty-text="暂无排名数据">
-            <el-table-column prop="rank" label="排名" width="65" align="center">
+            <el-table-column prop="rank" label="名次" width="62" align="center">
               <template #default="{ row }">
-                <span v-if="row.rank === 1" class="rank-badge rank-1">1</span>
-                <span v-else-if="row.rank === 2" class="rank-badge rank-2">2</span>
-                <span v-else-if="row.rank === 3" class="rank-badge rank-3">3</span>
-                <span v-else class="rank-badge rank-normal">{{ row.rank }}</span>
+                <span class="rank-badge" :class="`is-${row.rank <= 3 ? row.rank : 'n'}`">{{ row.rank }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="学生信息" min-width="116">
+            <el-table-column label="学生" min-width="116">
               <template #default="{ row }">
-                <div class="top-student-cell">
-                  <el-avatar :size="24" :src="row.avatar || undefined" class="mr-1 avatar-letter">
+                <div class="student-cell">
+                  <el-avatar :size="24" :src="row.avatar || undefined" class="avatar-letter">
                     {{ (row.name || '学').slice(0, 1) }}
                   </el-avatar>
                   <div class="top-student-info">
-                    <span class="top-name">{{ row.name }}</span>
+                    <span class="student-name">{{ row.name }}</span>
                     <span class="top-class">{{ row.className || '' }}</span>
                   </div>
                 </div>
@@ -422,161 +406,24 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.dashboard {
-  padding-bottom: 24px;
-}
-
-/* 顶部标题栏 */
-.dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--app-text-1);
-  letter-spacing: -0.5px;
-}
-
-.page-sub {
-  font-size: 13px;
-  color: var(--app-text-2);
-  margin-top: 4px;
-  display: inline-block;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
 .update-hint {
-  font-size: 12px;
-  color: var(--app-text-3);
-}
-
-/* 统计卡片区 */
-.stat-row {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  border: 1px solid var(--app-border-lighter);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06) !important;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.stat-title {
-  font-size: 13px;
-  color: var(--app-text-2);
-  margin-bottom: 6px;
-  font-weight: 500;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--app-text-1);
-  line-height: 1.2;
-}
-
-.stat-unit {
-  font-size: 13px;
-  font-weight: normal;
-  color: var(--app-text-3);
-  margin-left: 2px;
-}
-
-.stat-subtext {
-  font-size: 11px;
-  color: var(--app-text-3);
-  margin-top: 6px;
-}
-
-.stat-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-/* 图表区 */
-.chart-row {
-  margin-bottom: 16px;
+  font-size: var(--app-font-xs);
+  color: var(--app-text-4);
 }
 
 .chart-card {
-  border-radius: 12px;
-  border: 1px solid var(--app-border-lighter);
+  margin-bottom: var(--app-space-4);
 }
 
-.echarts-container {
+.chart-body {
   width: 100%;
   height: 280px;
 }
 
-/* 卡片通用头 */
-.card-header {
+.student-cell {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-}
-
-.header-title {
-  display: flex;
-  align-items: center;
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--app-text-2);
-}
-
-.mr-1 {
-  margin-right: 6px;
-}
-
-.text-primary {
-  color: var(--app-color-primary);
-}
-
-.text-warning {
-  color: var(--app-color-warning);
-}
-
-.text-success {
-  color: var(--app-color-success);
-}
-
-/* 表格区 */
-.table-card {
-  border-radius: 12px;
-  border: 1px solid var(--app-border-lighter);
-}
-
-.student-cell,
-.top-student-cell {
-  display: flex;
-  align-items: center;
+  gap: var(--app-space-2);
 }
 
 .student-name {
@@ -584,61 +431,57 @@ onUnmounted(() => {
   color: var(--app-text-1);
 }
 
-/* 积分排行榜徽章 */
+.top-student-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.top-class {
+  font-size: var(--app-font-xs);
+  color: var(--app-text-4);
+  margin-top: 1px;
+}
+
+.points-cell {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--app-success);
+}
+
+/* 名次标识：前三用金/银/铜的浅底 + 深字，其余用中性灰 —— 不用渐变和投影 */
 .rank-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-/* 名次配色使用「金 / 银 / 铜」而非语义色 ——
-   红色在 UI 语义里是 danger（危险/错误），用它表示第一名属于语义误用；
-   橙/绿同理（warning/success 会让人误读为状态而非名次）。 */
-.rank-1 {
-  background: linear-gradient(135deg, var(--app-gold-light), var(--app-gold));
-  box-shadow: 0 2px 6px rgba(230, 162, 60, 0.35);
-}
-
-.rank-2 {
-  background: linear-gradient(135deg, var(--app-silver-light), var(--app-silver));
-  box-shadow: 0 2px 6px rgba(144, 147, 153, 0.35);
-}
-
-.rank-3 {
-  background: linear-gradient(135deg, var(--app-bronze-light), var(--app-bronze));
-  box-shadow: 0 2px 6px rgba(180, 83, 9, 0.35);
-}
-
-.rank-normal {
-  background-color: var(--app-text-3);
-}
-
-.top-student-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.top-name {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--app-radius-sm);
+  font-size: var(--app-font-xs);
   font-weight: 600;
-  color: var(--app-text-1);
-  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-text-3);
+  background-color: var(--app-fill-strong);
 }
 
-.top-class {
-  font-size: 11px;
-  color: var(--app-text-3);
-  margin-top: 1px;
+.rank-badge.is-1 {
+  color: var(--app-gold);
+  background-color: var(--app-gold-soft);
+}
+
+.rank-badge.is-2 {
+  color: var(--app-silver);
+  background-color: var(--app-silver-soft);
+}
+
+.rank-badge.is-3 {
+  color: var(--app-bronze);
+  background-color: var(--app-bronze-soft);
 }
 
 .rank-points {
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--app-color-warning);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-text-1);
 }
 </style>

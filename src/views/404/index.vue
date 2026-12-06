@@ -3,12 +3,9 @@
     <div class="not-found-card">
       <div class="code">404</div>
       <h2 class="title">页面不存在</h2>
-      <p class="desc">你访问的页面可能已被移除、重命名，或地址输入有误。</p>
+      <p class="desc">该页面可能已被移除或改名，也可能是地址输入有误。</p>
       <div class="actions">
-        <el-button type="primary" @click="goHome">
-          <el-icon class="mr-1"><HomeFilled /></el-icon>
-          返回数据看板
-        </el-button>
+        <el-button type="primary" @click="goHome">返回首页</el-button>
         <el-button @click="goBack">返回上一页</el-button>
       </div>
     </div>
@@ -17,7 +14,6 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { HomeFilled } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -45,33 +41,28 @@ const goBack = () => {
 
 .not-found-card {
   text-align: center;
-  padding: 48px 64px;
-  background: #ffffff;
-  border-radius: var(--app-radius-lg);
-  box-shadow: var(--app-shadow-md);
+  padding: var(--app-space-6) 56px;
 }
 
 .code {
-  font-size: 84px;
-  font-weight: 800;
+  font-size: 64px;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 4px;
-  background: linear-gradient(135deg, var(--app-color-primary) 0%, #7c3aed 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--app-text-4);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .title {
-  margin: 18px 0 8px;
-  font-size: 20px;
+  margin: var(--app-space-4) 0 var(--app-space-2);
+  font-size: var(--app-font-xl);
   font-weight: 600;
   color: var(--app-text-1);
 }
 
 .desc {
-  margin: 0 0 28px;
-  font-size: 14px;
+  margin: 0 0 var(--app-space-5);
+  font-size: var(--app-font-base);
   color: var(--app-text-3);
 }
 
@@ -79,10 +70,6 @@ const goBack = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-}
-
-.mr-1 {
-  margin-right: 4px;
+  gap: var(--app-space-3);
 }
 </style>
